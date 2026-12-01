@@ -46,6 +46,11 @@ function iniciarNotificacoes() {
     // Carregamento inicial ao abrir a página
     if (notifList) {
         carregarNotificacoesReais(notifList);
+
+        // A cada 5 segundos verifica silenciosamente se o Desktop aprovou ou recusou algo
+        setInterval(() => {
+            carregarNotificacoesReais(notifList, true, true);
+        }, 5000);
     }
 
     // Clique no botão do sino (TopBar)
@@ -101,7 +106,7 @@ function iniciarNotificacoes() {
 /**
  * Consome o endpoint /api/notificacoes e renderiza os cards com as 3 colunas
  */
-function carregarNotificacoesReais(container, animarSino = true) {
+function carregarNotificacoesReais(container, animarSino = true, somenteSeMudar = false) {
     if (!container) return;
 
     fetch("/api/notificacoes")
@@ -110,16 +115,41 @@ function carregarNotificacoesReais(container, animarSino = true) {
             return response.json();
         })
         .then(notificacoes => {
-            container.innerHTML = "";
-
             if (!notificacoes || notificacoes.length === 0) {
                 container.innerHTML = '<p style="padding:15px; text-align:center; color:#777; font-size:0.8rem;">Nenhuma notificação encontrada.</p>';
                 const badge = document.getElementById("notif-badge");
                 if (badge) badge.hidden = true;
+                statusConhecidos.clear();
                 pararSino();
                 return;
             }
 
+            // 1. Compara o que veio do banco agora com o que já conhecíamos
+            let houveMudanca = false;
+            const novoMapaStatus = new Map();
+
+            notificacoes.forEach((item) => {
+                const chave = `${item.tipo}-${item.id}`;
+                const statusAnterior = statusConhecidos.get(chave);
+
+                // Se é um item novo OU se o Desktop mudou o status (ex: pendente -> aprovado/negado)
+                if (statusAnterior === undefined || statusAnterior !== item.status) {
+                    houveMudanca = true;
+                }
+
+                novoMapaStatus.set(chave, item.status);
+            });
+
+            // 2. Se for a verificação automática (5s) e NADA mudou, não faz nada
+            if (somenteSeMudar && !houveMudanca && notificacoes.length === statusConhecidos.size) {
+                return;
+            }
+
+            // 3. Atualiza nossa memória de status
+            statusConhecidos = novoMapaStatus;
+
+            // 4. Redesenha os cards atualizados no painel
+            container.innerHTML = "";
             notificacoes.forEach((item) => {
                 const cardHtml = `
       <div class="notif-item">
@@ -143,12 +173,11 @@ function carregarNotificacoesReais(container, animarSino = true) {
                 container.innerHTML += cardHtml;
             });
 
-            // Ativa o badge de notificação no sino se houver registros
+            // 5. Ativa a bolinha e balança o sino conforme a regra
             const badge = document.getElementById("notif-badge");
             if (badge) badge.hidden = false;
 
-            // Faz o sino balançar até o usuário clicar nele
-            if (animarSino) {
+            if (animarSino && (!somenteSeMudar || houveMudanca)) {
                 balancarSino();
             }
 
@@ -160,6 +189,7 @@ function carregarNotificacoesReais(container, animarSino = true) {
 }
 
 let animacaoSino = null;
+let statusConhecidos = new Map();
 
 /**
  * Anima o ícone do sino balançando continuamente até o usuário clicar
