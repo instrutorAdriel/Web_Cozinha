@@ -422,6 +422,77 @@ const CalendarioSIGEC = {
     },
 
     // =========================================================
+    // MODAL DE AVISO SIGEC (LIMPO — APENAS TÍTULO E MOTIVO)
+    // =========================================================
+    extrairMensagemLimpa(textoResposta, fallback) {
+        if (!textoResposta) return fallback;
+        const limpo = textoResposta.trim();
+        if (limpo.startsWith("{") || limpo.startsWith("<")) {
+            return fallback;
+        }
+        return limpo;
+    },
+
+    abrirModalAviso({
+                        titulo = "Ação não permitida",
+                        motivo = "Como os insumos desta aula já foram separados no estoque, o agendamento permanece fixo nesta data."
+                    } = {}) {
+        let overlay = document.getElementById("modal-aviso-calendario");
+
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.className = "modal-overlay";
+            overlay.id = "modal-aviso-calendario";
+            overlay.innerHTML = `
+                <div class="modal flight-accent">
+                    <div class="modal-head">
+                        <h3 class="modal-title" id="modal-aviso-titulo" style="display: flex; align-items: center; gap: 8px;">
+                            <span class="material-symbols-outlined" style="color: #f2911b;">lock</span>
+                            <span></span>
+                        </h3>
+                        <button type="button" class="modal-close" id="modal-aviso-fechar" aria-label="Fechar">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div style="padding: 20px 0 8px 0;">
+                        <p id="modal-aviso-detalhe" style="margin: 0; font-size: 14px; line-height: 1.55; color: #64748b;"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-confirm" id="modal-aviso-ok">Entendi</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        const elTitulo = overlay.querySelector("#modal-aviso-titulo span:last-child");
+        const elDetalhe = overlay.querySelector("#modal-aviso-detalhe");
+        const btnOk = overlay.querySelector("#modal-aviso-ok");
+        const btnFechar = overlay.querySelector("#modal-aviso-fechar");
+
+        if (elTitulo) elTitulo.textContent = titulo;
+        if (elDetalhe) elDetalhe.textContent = motivo;
+
+        const fechar = () => {
+            overlay.classList.remove("show");
+            document.removeEventListener("keydown", onEsc);
+        };
+
+        const onEsc = (e) => {
+            if (e.key === "Escape") fechar();
+        };
+
+        if (btnOk) btnOk.onclick = fechar;
+        if (btnFechar) btnFechar.onclick = fechar;
+        overlay.onclick = (e) => {
+            if (e.target === overlay) fechar();
+        };
+
+        document.addEventListener("keydown", onEsc);
+        overlay.classList.add("show");
+    },
+
+    // =========================================================
     // ALOCAR FICHA (COM TRAVA GLOBAL E VALIDAÇÃO DE DATA)
     // =========================================================
     async alocarFicha(cardElement, idFicha, nomeFicha, dataIsoAlocacao) {
@@ -429,7 +500,10 @@ const CalendarioSIGEC = {
 
         const validacao = this.verificarDataPermitida(dataIsoAlocacao);
         if (!validacao.permitida) {
-            alert(validacao.motivo);
+            this.abrirModalAviso({
+                titulo: "Data não permitida",
+                motivo: validacao.motivo
+            });
             return;
         }
 
@@ -531,7 +605,14 @@ const CalendarioSIGEC = {
         } catch (erro) {
             console.error("Erro na alocação:", erro);
             this.state.fichasAlocando.delete(chaveFicha);
-            alert(erro.message || "Não foi possível agendar a ficha.");
+            const motivo = this.extrairMensagemLimpa(
+                erro.message,
+                "Esta ficha já possui insumos separados no estoque e não pode ser alocada."
+            );
+            this.abrirModalAviso({
+                titulo: nomeFicha ? `Não é possível alocar "${nomeFicha}"` : "Agendamento bloqueado",
+                motivo: motivo
+            });
 
             if (this.elements.containerDisponiveis) {
                 const cardNaTelaAtual = this.elements.containerDisponiveis.querySelector(
@@ -584,7 +665,10 @@ const CalendarioSIGEC = {
                 body: bodyData.toString()
             });
 
-            if (!response.ok) throw new Error("Erro ao desalocar ficha.");
+            if (!response.ok) {
+                const erroMsg = await response.text();
+                throw new Error(erroMsg || "Não foi possível desalocar esta ficha.");
+            }
 
             const fichaIdReal = idFicha || (cardElement && cardElement.getAttribute("data-id-ficha")) || idAgendamento;
 
@@ -630,7 +714,14 @@ const CalendarioSIGEC = {
         } catch (erro) {
             console.error("Erro ao remover ficha:", erro);
             this.state.agendamentosDesalocando.delete(chaveAgendamento);
-            alert("Ocorreu um erro ao retirar a ficha do agendamento.");
+            const motivo = this.extrairMensagemLimpa(
+                erro.message,
+                "Como os insumos desta aula já foram separados no estoque, o agendamento permanece fixo nesta data."
+            );
+            this.abrirModalAviso({
+                titulo: nomeFicha ? `Não é possível desalocar "${nomeFicha}"` : "Desalocação bloqueada",
+                motivo: motivo
+            });
 
             if (this.elements.containerAlocadas) {
                 const cardAlocadoNaTela = this.elements.containerAlocadas.querySelector(
