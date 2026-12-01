@@ -122,12 +122,10 @@ const CalendarioSIGEC = {
             return { permitida: false, motivo: "Data inválida." };
         }
 
-        // 1º: Verifica feriado (tem prioridade mesmo se cair no sábado ou domingo)
         if (this.obterFeriados(ano).includes(dataIso)) {
             return { permitida: false, motivo: "Não é permitido agendar fichas em feriados." };
         }
 
-        // 2º: Verifica final de semana
         const diaSemana = data.getDay();
         if (diaSemana === 0 || diaSemana === 6) {
             return { permitida: false, motivo: "Não é permitido agendar fichas aos finais de semana." };
@@ -422,20 +420,86 @@ const CalendarioSIGEC = {
     },
 
     // =========================================================
-    // MODAL DE AVISO SIGEC (LIMPO — APENAS TÍTULO E MOTIVO)
+    // MODAL DE AVISO SIGEC ADAPTADO POR SITUAÇÃO
     // =========================================================
-    extrairMensagemLimpa(textoResposta, fallback) {
-        if (!textoResposta) return fallback;
-        const limpo = textoResposta.trim();
-        if (limpo.startsWith("{") || limpo.startsWith("<")) {
-            return fallback;
+    interpretarSituacaoBloqueio(textoResposta, acao, nomeFicha) {
+        const bruto = (textoResposta || "").trim();
+        const ehRespostaTecnica = bruto === "" || bruto.startsWith("{") || bruto.startsWith("<");
+        const msg = ehRespostaTecnica ? "" : bruto.toLowerCase();
+
+        const acaoTexto = acao === "alocar" ? "alocar" : "desalocar";
+        const tituloBase = nomeFicha
+            ? `Não é possível ${acaoTexto} "${nomeFicha}"`
+            : (acao === "alocar" ? "Agendamento bloqueado" : "Desalocação bloqueada");
+
+        const temInsumo = msg.includes("insumo") || msg.includes("separad");
+        const temUtensilio = msg.includes("utens") || msg.includes("em uso");
+
+        // 1. Insumos separados E utensílios retirados em uso
+        if (temInsumo && temUtensilio) {
+            return {
+                icone: "lock",
+                titulo: tituloBase,
+                motivo: acao === "alocar"
+                    ? "Esta ficha já possui insumos separados no estoque e utensílios retirados em uso, não podendo ser agendada."
+                    : "Os insumos desta aula já foram separados no estoque e há utensílios retirados em uso. Devolva os utensílios na tela inicial; como houve baixa de estoque, o agendamento permanece fixo nesta data."
+            };
         }
-        return limpo;
+
+        // 2. Somente utensílios retirados em uso
+        if (temUtensilio) {
+            return {
+                icone: "lock",
+                titulo: tituloBase,
+                motivo: acao === "alocar"
+                    ? "Há utensílios retirados em uso para esta receita. Registre a devolução deles na tela inicial antes de agendar."
+                    : "Há utensílios retirados em uso para esta aula. Registre a devolução deles na tela inicial antes de remover este agendamento."
+            };
+        }
+
+        // 3. Somente insumos já separados
+        if (temInsumo) {
+            return {
+                icone: "lock",
+                titulo: tituloBase,
+                motivo: acao === "alocar"
+                    ? "Esta ficha já possui insumos separados no estoque para esta turma e não pode ser alocada."
+                    : "Como os insumos desta aula já foram separados no estoque, o agendamento permanece fixo nesta data."
+            };
+        }
+
+        // 4. Receita já agendada na turma
+        if (msg.includes("já está agendada")) {
+            return {
+                icone: "event_repeat",
+                titulo: tituloBase,
+                motivo: "Esta receita já possui um agendamento ativo para esta turma no calendário."
+            };
+        }
+
+        // 5. Feriado ou final de semana
+        if (msg.includes("feriado") || msg.includes("finais de semana")) {
+            return {
+                icone: "event_busy",
+                titulo: "Data não permitida",
+                motivo: bruto
+            };
+        }
+
+        // 6. Fallback limpo (caso o servidor devolva erro técnico)
+        return {
+            icone: "lock",
+            titulo: tituloBase,
+            motivo: acao === "alocar"
+                ? "Esta ficha possui pendências de insumos ou utensílios e não pode ser alocada no momento."
+                : "Não é possível desalocar esta ficha pois há insumos separados ou utensílios retirados em uso para esta aula."
+        };
     },
 
     abrirModalAviso({
                         titulo = "Ação não permitida",
-                        motivo = "Como os insumos desta aula já foram separados no estoque, o agendamento permanece fixo nesta data."
+                        motivo = "",
+                        icone = "lock"
                     } = {}) {
         let overlay = document.getElementById("modal-aviso-calendario");
 
@@ -447,7 +511,7 @@ const CalendarioSIGEC = {
                 <div class="modal flight-accent">
                     <div class="modal-head">
                         <h3 class="modal-title" id="modal-aviso-titulo" style="display: flex; align-items: center; gap: 8px;">
-                            <span class="material-symbols-outlined" style="color: #f2911b;">lock</span>
+                            <span class="material-symbols-outlined" id="modal-aviso-icone" style="color: #f2911b;">lock</span>
                             <span></span>
                         </h3>
                         <button type="button" class="modal-close" id="modal-aviso-fechar" aria-label="Fechar">
@@ -465,11 +529,13 @@ const CalendarioSIGEC = {
             document.body.appendChild(overlay);
         }
 
+        const elIcone = overlay.querySelector("#modal-aviso-icone");
         const elTitulo = overlay.querySelector("#modal-aviso-titulo span:last-child");
         const elDetalhe = overlay.querySelector("#modal-aviso-detalhe");
         const btnOk = overlay.querySelector("#modal-aviso-ok");
         const btnFechar = overlay.querySelector("#modal-aviso-fechar");
 
+        if (elIcone) elIcone.textContent = icone;
         if (elTitulo) elTitulo.textContent = titulo;
         if (elDetalhe) elDetalhe.textContent = motivo;
 
@@ -500,10 +566,9 @@ const CalendarioSIGEC = {
 
         const validacao = this.verificarDataPermitida(dataIsoAlocacao);
         if (!validacao.permitida) {
-            this.abrirModalAviso({
-                titulo: "Data não permitida",
-                motivo: validacao.motivo
-            });
+            this.abrirModalAviso(
+                this.interpretarSituacaoBloqueio(validacao.motivo, "alocar", nomeFicha)
+            );
             return;
         }
 
@@ -605,14 +670,9 @@ const CalendarioSIGEC = {
         } catch (erro) {
             console.error("Erro na alocação:", erro);
             this.state.fichasAlocando.delete(chaveFicha);
-            const motivo = this.extrairMensagemLimpa(
-                erro.message,
-                "Esta ficha já possui insumos separados no estoque e não pode ser alocada."
+            this.abrirModalAviso(
+                this.interpretarSituacaoBloqueio(erro.message, "alocar", nomeFicha)
             );
-            this.abrirModalAviso({
-                titulo: nomeFicha ? `Não é possível alocar "${nomeFicha}"` : "Agendamento bloqueado",
-                motivo: motivo
-            });
 
             if (this.elements.containerDisponiveis) {
                 const cardNaTelaAtual = this.elements.containerDisponiveis.querySelector(
@@ -667,7 +727,7 @@ const CalendarioSIGEC = {
 
             if (!response.ok) {
                 const erroMsg = await response.text();
-                throw new Error(erroMsg || "Não foi possível desalocar esta ficha.");
+                throw new Error(erroMsg || "Erro ao desalocar ficha.");
             }
 
             const fichaIdReal = idFicha || (cardElement && cardElement.getAttribute("data-id-ficha")) || idAgendamento;
@@ -714,14 +774,9 @@ const CalendarioSIGEC = {
         } catch (erro) {
             console.error("Erro ao remover ficha:", erro);
             this.state.agendamentosDesalocando.delete(chaveAgendamento);
-            const motivo = this.extrairMensagemLimpa(
-                erro.message,
-                "Como os insumos desta aula já foram separados no estoque, o agendamento permanece fixo nesta data."
+            this.abrirModalAviso(
+                this.interpretarSituacaoBloqueio(erro.message, "desalocar", nomeFicha)
             );
-            this.abrirModalAviso({
-                titulo: nomeFicha ? `Não é possível desalocar "${nomeFicha}"` : "Desalocação bloqueada",
-                motivo: motivo
-            });
 
             if (this.elements.containerAlocadas) {
                 const cardAlocadoNaTela = this.elements.containerAlocadas.querySelector(
@@ -742,7 +797,7 @@ const CalendarioSIGEC = {
     },
 
     // =========================================================
-    // MONTAGEM DO GRID E BOLINHAS INDICADORAS
+    // MONTAGEM DO GRID E BOLINHAS INDICADORAS (AULAS E FERIADOS)
     // =========================================================
     atualizarBolinhasNoGrid() {
         const { grid } = this.elements;
@@ -751,11 +806,12 @@ const CalendarioSIGEC = {
         grid.querySelectorAll(".day-cell[data-date]").forEach(celula => {
             const dataIso = celula.getAttribute("data-date");
             const qtdFichas = this.state.alocacoesPorData[dataIso] || 0;
+            const ehFeriado = celula.classList.contains("holiday");
 
             const containerAntigo = celula.querySelector(".indicator-dots");
             if (containerAntigo) containerAntigo.remove();
 
-            if (qtdFichas > 0) {
+            if (ehFeriado || qtdFichas > 0) {
                 const dotsContainer = document.createElement("div");
                 dotsContainer.className = "indicator-dots";
                 Object.assign(dotsContainer.style, {
@@ -767,7 +823,20 @@ const CalendarioSIGEC = {
                     marginTop: "auto"
                 });
 
-                // Bolinhas laranjas para aulas agendadas
+                if (ehFeriado) {
+                    const dotFeriado = document.createElement("div");
+                    dotFeriado.className = "dot red";
+                    Object.assign(dotFeriado.style, {
+                        width: "7px",
+                        height: "7px",
+                        borderRadius: "50%",
+                        backgroundColor: "#ef4444",
+                        flexShrink: "0"
+                    });
+                    dotFeriado.title = celula.title || "Feriado Nacional";
+                    dotsContainer.appendChild(dotFeriado);
+                }
+
                 for (let k = 0; k < qtdFichas; k++) {
                     const dot = document.createElement("div");
                     dot.className = "dot orange";
@@ -948,21 +1017,17 @@ if (!window.__sigecSessionGuard) {
     window.fetch = async (...args) => {
         const response = await fetchOriginal(...args);
         if (response.status === 401) {
-            // Força o reload (F5) -> o AutenticacaoInterceptor barra e manda pro "/"
             window.location.reload();
         }
         return response;
     };
 
-    // Força F5 se o usuário apertar "Voltar" no navegador e pegar tela em cache
     window.addEventListener("pageshow", (event) => {
         if (event.persisted) {
             window.location.reload();
         }
     });
 
-    // Assim que você der Rerun no IntelliJ e voltar pra aba do navegador,
-    // ele já checa se a sessão morreu e força o F5 sozinho (sem precisar clicar em nada)
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
             fetch("/api/notificacoes").catch(() => {});
