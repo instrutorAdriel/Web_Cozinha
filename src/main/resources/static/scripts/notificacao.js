@@ -46,6 +46,11 @@ function iniciarNotificacoes() {
     // Carregamento inicial ao abrir a página
     if (notifList) {
         carregarNotificacoesReais(notifList);
+
+        // A cada 5 segundos verifica silenciosamente se o Desktop aprovou ou recusou algo
+        setInterval(() => {
+            carregarNotificacoesReais(notifList, true, true);
+        }, 5000);
     }
 
     // Clique no botão do sino (TopBar)
@@ -53,9 +58,11 @@ function iniciarNotificacoes() {
         e.preventDefault();
         e.stopPropagation();
 
+        pararSino();
+
         const containerLista = document.getElementById("notif-list") || document.querySelector(".notif-list");
         if (containerLista) {
-            carregarNotificacoesReais(containerLista);
+            carregarNotificacoesReais(containerLista, false);
         }
 
         const estaAberto = notifPanel.classList.contains("active") || notifPanel.classList.contains("show");
@@ -73,6 +80,7 @@ function iniciarNotificacoes() {
             e.stopPropagation();
             const badge = document.getElementById("notif-badge");
             if (badge) badge.hidden = true;
+            pararSino();
         };
     }
 
@@ -98,7 +106,7 @@ function iniciarNotificacoes() {
 /**
  * Consome o endpoint /api/notificacoes e renderiza os cards com as 3 colunas
  */
-function carregarNotificacoesReais(container) {
+function carregarNotificacoesReais(container, animarSino = true, somenteSeMudar = false) {
     if (!container) return;
 
     fetch("/api/notificacoes")
@@ -107,15 +115,41 @@ function carregarNotificacoesReais(container) {
             return response.json();
         })
         .then(notificacoes => {
-            container.innerHTML = "";
-
             if (!notificacoes || notificacoes.length === 0) {
                 container.innerHTML = '<p style="padding:15px; text-align:center; color:#777; font-size:0.8rem;">Nenhuma notificação encontrada.</p>';
                 const badge = document.getElementById("notif-badge");
                 if (badge) badge.hidden = true;
+                statusConhecidos.clear();
+                pararSino();
                 return;
             }
 
+            // 1. Compara o que veio do banco agora com o que já conhecíamos
+            let houveMudanca = false;
+            const novoMapaStatus = new Map();
+
+            notificacoes.forEach((item) => {
+                const chave = `${item.tipo}-${item.id}`;
+                const statusAnterior = statusConhecidos.get(chave);
+
+                // Se é um item novo OU se o Desktop mudou o status (ex: pendente -> aprovado/negado)
+                if (statusAnterior === undefined || statusAnterior !== item.status) {
+                    houveMudanca = true;
+                }
+
+                novoMapaStatus.set(chave, item.status);
+            });
+
+            // 2. Se for a verificação automática (5s) e NADA mudou, não faz nada
+            if (somenteSeMudar && !houveMudanca && notificacoes.length === statusConhecidos.size) {
+                return;
+            }
+
+            // 3. Atualiza nossa memória de status
+            statusConhecidos = novoMapaStatus;
+
+            // 4. Redesenha os cards atualizados no painel
+            container.innerHTML = "";
             notificacoes.forEach((item) => {
                 const cardHtml = `
       <div class="notif-item">
@@ -139,12 +173,60 @@ function carregarNotificacoesReais(container) {
                 container.innerHTML += cardHtml;
             });
 
-            // Ativa o badge de notificação no sino se houver registros
+            // 5. Ativa a bolinha e balança o sino conforme a regra
             const badge = document.getElementById("notif-badge");
             if (badge) badge.hidden = false;
+
+            if (animarSino && (!somenteSeMudar || houveMudanca)) {
+                balancarSino();
+            }
+
         })
         .catch(erro => {
             console.error("Erro no carregamento das notificações:", erro);
             container.innerHTML = '<p style="padding:15px; color:red; text-align:center; font-size:0.8rem;">Erro ao carregar notificações.</p>';
         });
+}
+
+let animacaoSino = null;
+let statusConhecidos = new Map();
+
+/**
+ * Anima o ícone do sino balançando continuamente até o usuário clicar
+ */
+function balancarSino() {
+    const iconeSino = document.querySelector("#notif-btn .material-symbols-outlined");
+    if (!iconeSino) return;
+
+    if (animacaoSino) return;
+
+    iconeSino.style.transformOrigin = "top center";
+
+    animacaoSino = iconeSino.animate(
+        [
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(22deg)" },
+            { transform: "rotate(-20deg)" },
+            { transform: "rotate(15deg)" },
+            { transform: "rotate(-12deg)" },
+            { transform: "rotate(8deg)" },
+            { transform: "rotate(-5deg)" },
+            { transform: "rotate(0deg)" }
+        ],
+        {
+            duration: 900,
+            iterations: Infinity,
+            easing: "ease-in-out"
+        }
+    );
+}
+
+/**
+ * Para a animação do sino quando o usuário clica para ver as notificações
+ */
+function pararSino() {
+    if (animacaoSino) {
+        animacaoSino.cancel();
+        animacaoSino = null;
+    }
 }

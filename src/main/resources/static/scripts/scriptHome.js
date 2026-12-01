@@ -513,9 +513,9 @@ function renderizarSemana(agendamentos, container) {
         const ehHoje = dataISO === dataAtual;
         const receitas = agendamentos.filter(a => String(a.data ?? '').slice(0, 10) === dataISO);
 
-        // Abre automaticamente apenas o dia atual, e somente se houver receitas.
-        const deveAbrir = ehHoje && receitas.length > 0;
-
+        
+        // Abre automaticamente o card do dia atual, mesmo sem receitas.
+        const deveAbrir = ehHoje;
         const card = document.createElement('div');
         card.className = 'semana-dia-card' + (deveAbrir ? ' aberto' : '');
 
