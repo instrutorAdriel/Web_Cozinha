@@ -215,16 +215,22 @@ public class HomeController {
     @PostMapping("/api/fichas/devolver-utensilio")
     @ResponseBody
     public ResponseEntity<String> registrarDevolucaoUtensilio(@RequestBody Map<String, Object> payload) {
-        List<Integer> idsInt = (List<Integer>) payload.get("checklistIds");
-        if (idsInt == null || idsInt.isEmpty()) {
+        @SuppressWarnings("unchecked")
+        List<Number> idsNum = (List<Number>) payload.get("checklistIds");
+        if (idsNum == null || idsNum.isEmpty()) {
             return ResponseEntity.badRequest().body("Nenhum utensílio selecionado para devolução.");
         }
-        List<Long> checklistIds = idsInt.stream().map(Integer::longValue).toList();
+
+        List<Long> checklistIds = idsNum.stream().map(Number::longValue).toList();
         String estadoAtual = (String) payload.get("estadoAtual");
         String observacao = (String) payload.get("observacao");
 
-        homeService.registrarDevolucaoUtensilio(checklistIds, estadoAtual, observacao);
-        return ResponseEntity.ok("Devolução registrada com sucesso!");
+        try {
+            homeService.registrarDevolucaoUtensilio(checklistIds, estadoAtual, observacao);
+            return ResponseEntity.ok("Devolução registrada com sucesso!");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // ==========================================

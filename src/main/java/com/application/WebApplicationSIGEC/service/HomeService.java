@@ -78,7 +78,7 @@ public class HomeService {
         Map<String, Object> detalhes = new HashMap<>();
 
         List<?> insumos = montarInsumosDaFicha(fichaId);
-        List<ChecklistUtensilio> utensilios = checklistUtensilioRepository.findByFichaId(fichaId);
+        List<ChecklistUtensilio> utensilios = checklistUtensilioRepository.findByFichaIdAndSituacao(fichaId, "A");
         List<Long> insumosSeparados = Collections.emptyList();
         if (idTurma != null) {
             Turma turma = turmaRepository.findById(idTurma).orElse(null);
@@ -215,32 +215,71 @@ public class HomeService {
 
     @Transactional
     public void confirmarSaidaUtensilios(List<Long> checklistIds) {
+        if (checklistIds == null || checklistIds.isEmpty()) {
+            throw new IllegalArgumentException("Nenhum utensílio selecionado.");
+        }
         for (Long id : checklistIds) {
-            ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id).orElse(null);
-            if (checklist != null && checklist.getDataHoraSaida() != null && checklist.getDataHoraEntrada() == null) {
-                throw new IllegalArgumentException("O utensílio já está em uso.");
+            ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (ID: " + id + ")."));
+
+            String nome = (checklist.getUtensilio() != null)
+                    ? checklist.getUtensilio().getNomeUtensilio()
+                    : "Utensílio #" + id;
+
+            if (!"PRONTO".equalsIgnoreCase(checklist.getEstadoAtual())) {
+                throw new IllegalArgumentException("O utensílio '" + nome
+                        + "' não pode ser retirado pois está com status: " + checklist.getEstadoAtual() + ".");
             }
 
-            if (checklist != null) {
-                checklist.setDataHoraSaida(LocalDateTime.now());
-                checklist.setDataHoraEntrada(null);
-                checklist.setObservacao("Retirado para aula");
-                checklistUtensilioRepository.save(checklist);
+            if (checklist.getDataHoraSaida() != null && checklist.getDataHoraEntrada() == null) {
+                throw new IllegalArgumentException("O utensílio '" + nome + "' já está em uso.");
             }
+
+            checklist.setDataHoraSaida(LocalDateTime.now());
+            checklist.setDataHoraEntrada(null);
+            checklist.setObservacao("Retirado para aula");
+            checklistUtensilioRepository.save(checklist);
         }
     }
 
     @Transactional
     public void registrarDevolucaoUtensilio(List<Long> checklistIds, String estadoAtual, String observacao) {
+        if (checklistIds == null || checklistIds.isEmpty()) {
+            throw new IllegalArgumentException("Nenhum utensílio selecionado para devolução.");
+        }
+
+        String estadoNormalizado = (estadoAtual != null && !estadoAtual.isBlank())
+                ? estadoAtual.trim().toUpperCase()
+                : "PRONTO";
+
+        if (!Set.of("PRONTO", "EM_MANUTENCAO", "DANIFICADO").contains(estadoNormalizado)) {
+            throw new IllegalArgumentException("Estado de devolução inválido: " + estadoAtual);
+        }
+
+        String obsFinal = (observacao != null && !observacao.isBlank())
+                ? observacao.trim()
+                : "Devolvido.";
+
         for (Long id : checklistIds) {
-            ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id).orElse(null);
-            if (checklist != null) {
-                checklist.setEstadoAnterior(checklist.getEstadoAtual());
-                checklist.setEstadoAtual(estadoAtual);
-                checklist.setObservacao(observacao);
-                checklist.setDataHoraEntrada(LocalDateTime.now());
-                checklistUtensilioRepository.save(checklist);
+            ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (ID: " + id + ")."));
+
+            String nome = (checklist.getUtensilio() != null)
+                    ? checklist.getUtensilio().getNomeUtensilio()
+                    : "Utensílio #" + id;
+
+            boolean emUso = checklist.getDataHoraSaida() != null && checklist.getDataHoraEntrada() == null;
+            boolean emManutencaoOuDanificado = !"PRONTO".equalsIgnoreCase(checklist.getEstadoAtual());
+
+            if (!emUso && !emManutencaoOuDanificado) {
+                throw new IllegalArgumentException("O utensílio '" + nome + "' não está em uso nem pendente de manutenção.");
             }
+
+            checklist.setEstadoAnterior(checklist.getEstadoAtual());
+            checklist.setEstadoAtual(estadoNormalizado);
+            checklist.setObservacao(obsFinal);
+            checklist.setDataHoraEntrada(LocalDateTime.now());
+            checklistUtensilioRepository.save(checklist);
         }
     }
 

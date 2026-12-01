@@ -58,4 +58,14 @@ public interface CursoFichaRepository extends JpaRepository<CursoFicha, Long> {
           AND m.tipo_movimentacao = 'SAIDA'
     """, nativeQuery = true)
     List<Long> buscarIdsFichasComInsumosSeparadosPorTurma(@Param("idTurma") Long idTurma);
+
+    @Query(value = """
+        SELECT COUNT(cu.id_checklist_utensilio)
+        FROM checklist_utensilio cu
+        WHERE cu.id_ficha = :idFicha
+          AND cu.situacao = 'A'
+          AND cu.data_hora_saida IS NOT NULL
+          AND cu.data_hora_entrada IS NULL
+    """, nativeQuery = true)
+    long contarUtensiliosEmUsoPorFicha(@Param("idFicha") Long idFicha);
 }

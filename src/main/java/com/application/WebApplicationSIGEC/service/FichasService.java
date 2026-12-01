@@ -140,6 +140,10 @@ public class FichasService {
             throw new IllegalArgumentException("Esta ficha já possui insumos separados e não pode ser alocada.");
         }
 
+        if (cursoFichaRepository.contarUtensiliosEmUsoPorFicha(idFicha) > 0) {
+            throw new IllegalArgumentException("Esta ficha possui utensílios retirados em uso e não pode ser alocada.");
+        }
+
         boolean jaExiste = agendamentoRepository.existsByTurma_IdAndFicha_IdAndSituacao(
                 idTurma, idFicha, "A");
         if (jaExiste) {
@@ -174,6 +178,13 @@ public class FichasService {
             );
             if (jaSeparou > 0) {
                 throw new IllegalArgumentException("Não é possível desalocar esta ficha pois os insumos já foram separados para a aula.");
+            }
+
+            long utensiliosEmUso = cursoFichaRepository.contarUtensiliosEmUsoPorFicha(
+                    agendamento.getFicha().getId()
+            );
+            if (utensiliosEmUso > 0) {
+                throw new IllegalArgumentException("Não é possível desalocar esta ficha enquanto houver utensílios retirados em uso.");
             }
         }
 
