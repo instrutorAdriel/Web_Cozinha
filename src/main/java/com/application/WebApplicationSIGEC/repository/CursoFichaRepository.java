@@ -34,4 +34,28 @@ public interface CursoFichaRepository extends JpaRepository<CursoFicha, Long> {
         ORDER BY cf.ficha.nomeFicha ASC
     """)
     List<Ficha> findFichasByCursoId(@Param("idCurso") Long idCurso);
+
+    @Query(value = """
+        SELECT COUNT(m.id_movimentacao_estoque)
+        FROM movimentacao_estoque m
+        INNER JOIN curso_ficha cf ON cf.id_curso_ficha = m.id_curso_ficha
+        INNER JOIN turma t ON t.id_curso = cf.id_curso
+        WHERE t.id_turma = :idTurma
+          AND cf.id_ficha = :idFicha
+          AND m.tipo_movimentacao = 'SAIDA'
+    """, nativeQuery = true)
+    long contarSeparacoesPorTurmaEFicha(
+            @Param("idTurma") Long idTurma,
+            @Param("idFicha") Long idFicha
+    );
+
+    @Query(value = """
+        SELECT DISTINCT cf.id_ficha
+        FROM movimentacao_estoque m
+        INNER JOIN curso_ficha cf ON cf.id_curso_ficha = m.id_curso_ficha
+        INNER JOIN turma t ON t.id_curso = cf.id_curso
+        WHERE t.id_turma = :idTurma
+          AND m.tipo_movimentacao = 'SAIDA'
+    """, nativeQuery = true)
+    List<Long> buscarIdsFichasComInsumosSeparadosPorTurma(@Param("idTurma") Long idTurma);
 }

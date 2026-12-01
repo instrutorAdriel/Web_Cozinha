@@ -97,12 +97,12 @@ public class FichasService {
         return acervo;
     }
 
-    public Map<String, Object> buscarFichasEDisponiveisDoDia(Long idTurma, LocalDate data) {
-        if (idTurma == null || data == null) return Collections.emptyMap();
+    public Map<String, Object> buscarFichasEDisponiveisDoDia(Long idUsuario, Long idTurma, LocalDate data) {
+        if (idUsuario == null || idTurma == null || data == null) {
+            return Map.of("alocadas", Collections.emptyList(), "disponiveis", Collections.emptyList());
+        }
 
         List<Agendamento> alocadasNoDia = agendamentoRepository.buscarPorTurmaEData(idTurma, data);
-
-        // Usa a mesma query da tela de Receitas: traz SOMENTE as fichas ativas do curso desta turma
         List<Ficha> fichasDoCurso = fichasRepository.findFichasAtivasByTurmaId(idTurma);
 
         List<Agendamento> todosDaTurma = agendamentoRepository.buscarTodosPorTurma(idTurma);
@@ -113,8 +113,15 @@ public class FichasService {
             }
         }
 
+        // Fichas que já tiveram insumos separados não aparecem para alocação
+        Set<Long> idsComInsumosSeparados = new HashSet<>(
+                cursoFichaRepository.buscarIdsFichasComInsumosSeparadosPorTurma(idTurma)
+        );
+
         List<Ficha> disponiveis = fichasDoCurso.stream()
-                .filter(f -> f.getId() != null && !idsJaAlocados.contains(f.getId()))
+                .filter(f -> f.getId() != null
+                        && !idsJaAlocados.contains(f.getId())
+                        && !idsComInsumosSeparados.contains(f.getId()))
                 .toList();
 
         Map<String, Object> response = new HashMap<>();
@@ -129,6 +136,10 @@ public class FichasService {
             throw new IllegalArgumentException("Parâmetros obrigatórios ausentes para alocação.");
         }
 
+        if (cursoFichaRepository.contarSeparacoesPorTurmaEFicha(idTurma, idFicha) > 0) {
+            throw new IllegalArgumentException("Esta ficha já possui insumos separados e não pode ser alocada.");
+        }
+
         boolean jaExiste = agendamentoRepository.existsByTurma_IdAndFicha_IdAndSituacao(
                 idTurma, idFicha, "A");
         if (jaExiste) {
@@ -136,10 +147,10 @@ public class FichasService {
         }
 
         Ficha ficha = fichasRepository.findById(idFicha)
-                .orElseThrow(() -> new RuntimeException("Ficha não encontrada: " + idFicha));
+                .orElseThrow(() -> new IllegalArgumentException("Ficha não encontrada: " + idFicha));
 
         Turma turma = turmaRepository.findById(idTurma)
-                .orElseThrow(() -> new RuntimeException("Turma não encontrada: " + idTurma));
+                .orElseThrow(() -> new IllegalArgumentException("Turma não encontrada: " + idTurma));
 
         Agendamento agendamento = new Agendamento();
         agendamento.setTurma(turma);
@@ -153,8 +164,19 @@ public class FichasService {
 
     @Transactional
     public void desalocarFicha(Long idAgendamento) {
-        if (idAgendamento != null) {
-            agendamentoRepository.desalocarPorId(idAgendamento);
+        if (idAgendamento == null) return;
+
+        Agendamento agendamento = agendamentoRepository.findById(idAgendamento).orElse(null);
+        if (agendamento != null && agendamento.getTurma() != null && agendamento.getFicha() != null) {
+            long jaSeparou = cursoFichaRepository.contarSeparacoesPorTurmaEFicha(
+                    agendamento.getTurma().getId(),
+                    agendamento.getFicha().getId()
+            );
+            if (jaSeparou > 0) {
+                throw new IllegalArgumentException("Não é possível desalocar esta ficha pois os insumos já foram separados para a aula.");
+            }
         }
+
+        agendamentoRepository.desalocarPorId(idAgendamento);
     }
 }

@@ -70,7 +70,7 @@ public class FichasController {
         LocalDate dataSelecionada = LocalDate.parse(data);
         Long turmaConsulta = (idTurma != null) ? idTurma : 18L;
 
-        Map<String, Object> response = fichasService.buscarFichasEDisponiveisDoDia(turmaConsulta, dataSelecionada);
+        Map<String, Object> response = fichasService.buscarFichasEDisponiveisDoDia(usuarioLogado.getId(), turmaConsulta, dataSelecionada);
         return ResponseEntity.ok(response);
     }
 
