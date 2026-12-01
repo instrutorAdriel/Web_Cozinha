@@ -13,6 +13,21 @@ function obterSelectTurma() {
     return $('turma-select') || $('select-turma') || $('turma');
 }
 
+function obterIdTurmaAtiva() {
+    const turmaAgendamento = agendamentoAtual?.turma;
+    const idDoAgendamento = turmaAgendamento?.idTurma ?? turmaAgendamento?.id;
+    if (idDoAgendamento != null && idDoAgendamento !== '') {
+        return Number(idDoAgendamento);
+    }
+
+    const turmaSelect = obterSelectTurma();
+    if (turmaSelect && turmaSelect.value && turmaSelect.value !== 'todas') {
+        return Number(turmaSelect.value);
+    }
+
+    return null;
+}
+
 // ===== INICIALIZAÇÃO =====
 document.addEventListener("DOMContentLoaded", () => {
     atualizarEstadoBotoesChecklist(false);
@@ -77,11 +92,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 idTurma = agendamentoAtual?.turma?.id ?? agendamentoAtual?.turma?.idTurma ?? (turmaSelect?.options?.[0]?.value || null);
             }
 
-            if (!nomeInsumo) {
+            if (!nomeInsumo || !quantidadeStr) {
                 $('extra-name')?.focus();
                 return;
             }
-            if (!quantidadeStr || isNaN(quantidade) || quantidade <= 0) {
+            if (isNaN(quantidade) || quantidade <= 0) {
                 $('extra-qtd')?.focus();
                 return;
             }
@@ -142,11 +157,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 idTurma = agendamentoAtual?.turma?.id ?? agendamentoAtual?.turma?.idTurma ?? (turmaSelect?.options?.[0]?.value || null);
             }
 
-            if (!nomeUtensilio) {
+            if (!nomeUtensilio || !quantidadeStr) {
                 $('util-name')?.focus();
                 return;
             }
-            if (!quantidadeStr || isNaN(quantidade) || quantidade <= 0) {
+            if (isNaN(quantidade) || quantidade <= 0) {
                 $('util-qtd')?.focus();
                 return;
             }
@@ -498,9 +513,9 @@ function renderizarSemana(agendamentos, container) {
         const ehHoje = dataISO === dataAtual;
         const receitas = agendamentos.filter(a => String(a.data ?? '').slice(0, 10) === dataISO);
 
-        // Abre automaticamente apenas o dia atual, e somente se houver receitas.
-        const deveAbrir = ehHoje && receitas.length > 0;
-
+        
+        // Abre automaticamente o card do dia atual, mesmo sem receitas.
+        const deveAbrir = ehHoje;
         const card = document.createElement('div');
         card.className = 'semana-dia-card' + (deveAbrir ? ' aberto' : '');
 
@@ -677,9 +692,11 @@ function selecionarAula(fichaId, agendamentoSelecionado = null) {
     fichaAtual = agendamento.ficha;
     agendamentoAtual = agendamento;
 
+    const idTurma = obterIdTurmaAtiva();
+    const queryTurma = idTurma ? `?idTurma=${encodeURIComponent(idTurma)}` : '';
     const requisicaoAtual = ++requisicaoDetalhesAtual;
 
-    fetch(`/api/fichas/${fichaId}/detalhes`)
+    fetch(`/api/fichas/${fichaId}/detalhes${queryTurma}`)
         .then(async res => {
             if (!res.ok) {
                 const corpo = await res.text().catch(() => '');
@@ -881,6 +898,11 @@ if (btnFinishInsumos) {
             return;
         }
 
+        const idTurma = obterIdTurmaAtiva();
+        if (!idTurma) {
+            return;
+        }
+
         const insumoIds = Array.from(marcados).map(cb => parseInt(cb.dataset.id, 10));
 
         btnFinishInsumos.innerText = "Processando...";
@@ -891,6 +913,7 @@ if (btnFinishInsumos) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 insumosMarcados: insumoIds,
+                idTurma: idTurma,
                 observacao: "Separação de Aula confirmada via Painel."
             })
         })
@@ -904,7 +927,9 @@ if (btnFinishInsumos) {
             .then(() => {
                 if (fichaAtual) {
                     const idFicha = fichaAtual.id ?? fichaAtual.idFicha;
-                    fetch(`/api/fichas/${idFicha}/detalhes`)
+                    const queryTurma = `?idTurma=${encodeURIComponent(idTurma)}`;
+
+                    fetch(`/api/fichas/${idFicha}/detalhes${queryTurma}`)
                         .then(res => res.json())
                         .then(detalhes => {
                             detalhesReceitaAtual = detalhes;
