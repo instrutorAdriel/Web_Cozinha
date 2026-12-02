@@ -796,7 +796,7 @@ const CalendarioSIGEC = {
         }
     },
 
-    // =========================================================
+    //ROS MODIFICADO ATE A PASGINA 802 A 923 =========================================================
     // MONTAGEM DO GRID E BOLINHAS INDICADORAS (AULAS E FERIADOS)
     // =========================================================
     atualizarBolinhasNoGrid() {
@@ -806,12 +806,11 @@ const CalendarioSIGEC = {
         grid.querySelectorAll(".day-cell[data-date]").forEach(celula => {
             const dataIso = celula.getAttribute("data-date");
             const qtdFichas = this.state.alocacoesPorData[dataIso] || 0;
-            const ehFeriado = celula.classList.contains("holiday");
 
             const containerAntigo = celula.querySelector(".indicator-dots");
             if (containerAntigo) containerAntigo.remove();
 
-            if (ehFeriado || qtdFichas > 0) {
+            if (qtdFichas > 0) {
                 const dotsContainer = document.createElement("div");
                 dotsContainer.className = "indicator-dots";
                 Object.assign(dotsContainer.style, {
@@ -822,20 +821,6 @@ const CalendarioSIGEC = {
                     marginLeft: "auto",
                     marginTop: "auto"
                 });
-
-                if (ehFeriado) {
-                    const dotFeriado = document.createElement("div");
-                    dotFeriado.className = "dot red";
-                    Object.assign(dotFeriado.style, {
-                        width: "7px",
-                        height: "7px",
-                        borderRadius: "50%",
-                        backgroundColor: "#ef4444",
-                        flexShrink: "0"
-                    });
-                    dotFeriado.title = celula.title || "Feriado Nacional";
-                    dotsContainer.appendChild(dotFeriado);
-                }
 
                 for (let k = 0; k < qtdFichas; k++) {
                     const dot = document.createElement("div");
@@ -901,17 +886,18 @@ const CalendarioSIGEC = {
             const ehFimDeSemana = diaSemana === 0 || diaSemana === 6;
 
             if (!validacao.permitida) {
-                celula.classList.add(ehFeriado ? "holiday" : "weekend");
-                celula.style.pointerEvents = "none";
-                celula.style.opacity = "1";
-                celula.style.backgroundColor = "#f8fafc";
-                celula.style.cursor = "not-allowed";
-                celula.title = validacao.motivo;
-
                 if (ehFeriado) {
-                    spanNumero.style.color = "#ef4444";
-                    spanNumero.style.fontWeight = "700";
+                    celula.classList.add("holiday");
+                    celula.style.pointerEvents = "none";
+                    celula.style.cursor = "not-allowed";
+                    celula.title = validacao.motivo;
                 } else if (ehFimDeSemana) {
+                    celula.classList.add("weekend");
+                    celula.style.pointerEvents = "none";
+                    celula.style.opacity = "1";
+                    celula.style.backgroundColor = "#f8fafc";
+                    celula.style.cursor = "not-allowed";
+                    celula.title = validacao.motivo;
                     spanNumero.style.color = "#94a3b8";
                     spanNumero.style.opacity = "0.6";
                 }
@@ -938,7 +924,7 @@ const CalendarioSIGEC = {
         this.atualizarBolinhasNoGrid();
     },
 
-    // =========================================================
+    // ROSS MODIFICADO ATE A PAGINA 923=========================================================
     // CRIAÇÃO DO CARD (LIMPO E COM TRAVA DE LOADING)
     // =========================================================
     criarCardFicha(item, acaoOuStatus, acaoOpcional) {
