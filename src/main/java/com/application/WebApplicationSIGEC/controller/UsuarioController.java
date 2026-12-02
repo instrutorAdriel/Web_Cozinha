@@ -34,41 +34,7 @@ public class UsuarioController {
             sessaoService.encerrarSessao(session);
         }
     }
-
-
-
-    @GetMapping("/cadastro")
-    public String exibirCadastro(Model model, HttpSession session){
-
-        encerrarSessaoSeExistir(session);
-
-        //Criando formulário vazio
-        model.addAttribute("usuarioForm", new UsuarioForm());
-
-        model.addAttribute("tituloPagina", "Cadastro");
-        model.addAttribute("subTituloPagina", "Sistema de Gestão de Estoque da Cozinha");
-
-        return "cadastro";
-    }
-    @PostMapping("/cadastro")
-    public String processarCadastro(@ModelAttribute UsuarioForm form, Model model){
-        String erro = usuarioService.cadastrar(form);
-
-        if(erro!=null){
-            if(erro.equals("A senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais.")){
-                model.addAttribute("erro1", erro);
-            }
-            else{
-                model.addAttribute("erro", erro);
-            }
-            model.addAttribute("usuarioForm", form);
-            return "cadastro";
-        }
-
-        return "redirect:/";
-    }
-
-
+    
     @GetMapping("/")
     public String exibirLogin(Model model, HttpSession session) {
 
