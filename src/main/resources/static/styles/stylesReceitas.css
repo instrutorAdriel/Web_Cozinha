@@ -253,26 +253,35 @@ body {
     text-transform: uppercase;
     letter-spacing: .06em;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .select-wrap {
     position: relative;
     display: inline-flex;
     align-items: center;
+    min-width: min(320px, 100%);
+    max-width: 460px;
 }
 
 .select-wrap select {
+    width: 100%;
+    min-width: min(320px, 100%);
+    max-width: 460px;
     appearance: none;
     background: #fff;
     color: var(--primary);
     border: 1px solid var(--outline-variant);
     border-radius: var(--r);
-    padding: 8px 36px 8px 12px;
-    font-size: 13px;
+    padding: 9px 36px 9px 12px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     outline: none;
     transition: .2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .select-wrap select:focus {
@@ -282,6 +291,8 @@ body {
 .select-arrow {
     position: absolute;
     right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--primary);
     pointer-events: none;
 }

@@ -274,6 +274,7 @@ body {
     letter-spacing: .06em;
     font-weight: bold;
     margin-bottom: 0;
+    white-space: nowrap;
 }
 
 .turma-select-group .select-wrap {
@@ -281,20 +282,28 @@ body {
     display: inline-flex;
     align-items: center;
     margin-bottom: 0;
+    min-width: min(320px, 100%);
+    max-width: 460px;
 }
 
 .turma-select-group .select-wrap select {
+    width: 100%;
+    min-width: min(320px, 100%);
+    max-width: 460px;
     appearance: none;
     background: #fff;
     color: var(--primary);
     border: 1px solid var(--outline-variant);
     border-radius: var(--r);
-    padding: 8px 36px 8px 12px;
-    font-size: 13px;
+    padding: 9px 36px 9px 12px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     outline: none;
     transition: .2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .turma-select-group .select-wrap select:focus {
@@ -304,6 +313,8 @@ body {
 .turma-select-group .select-arrow {
     position: absolute;
     right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--primary);
     pointer-events: none;
 }
