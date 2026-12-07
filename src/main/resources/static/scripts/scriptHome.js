@@ -1029,6 +1029,13 @@ if (btnDevolucao && devolucaoModal) {
             return;
         }
 
+        // Só é possível devolver utensílios que estão marcados como em uso
+        const algumNaoEmUso = Array.from(marcados).some(cb => cb.dataset.emUso !== 'true');
+        if (algumNaoEmUso) {
+            alert('Só é possível registrar a devolução de utensílios que estão em uso.');
+            return;
+        }
+
         checklistIdsSelecionadosParaDevolucao = Array.from(marcados).map(cb => parseInt(cb.dataset.id, 10));
 
         const nomesUtensilios = [];

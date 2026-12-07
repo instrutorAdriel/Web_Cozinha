@@ -269,10 +269,9 @@ public class HomeService {
                     : "Utensílio #" + id;
 
             boolean emUso = checklist.getDataHoraSaida() != null && checklist.getDataHoraEntrada() == null;
-            boolean emManutencaoOuDanificado = !"PRONTO".equalsIgnoreCase(checklist.getEstadoAtual());
 
-            if (!emUso && !emManutencaoOuDanificado) {
-                throw new IllegalArgumentException("O utensílio '" + nome + "' não está em uso nem pendente de manutenção.");
+            if (!emUso) {
+                throw new IllegalArgumentException("O utensílio '" + nome + "' não está em uso e não pode ser devolvido.");
             }
 
             checklist.setEstadoAnterior(checklist.getEstadoAtual());
