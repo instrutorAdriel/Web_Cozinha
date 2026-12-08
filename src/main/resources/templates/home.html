@@ -269,10 +269,10 @@
                 <!-- FIM: Botão de Adicionar Utensílio Extra -->
 
                 <!-- Controles de Finalização de Utensílios -->
-                <div class="checklist-footer">
-                    <button class="btn-ghost" id="btn-devolucao-utensilios">Registrar Devolução</button>
-                    <button class="btn-confirm" id="btn-finish-utensilios">Confirmar Utensílios</button>
-                </div>
+                    <div class="checklist-footer">
+                        <button type="button" class="btn-ghost" id="btn-devolucao-utensilios">Registrar Devolução</button>
+                        <button type="button" class="btn-confirm" id="btn-finish-utensilios">Confirmar Utensílios</button>
+                    </div>
             </section>
         </div>
 
@@ -367,8 +367,8 @@
         <textarea id="devolucao-obs" class="obs-textarea" placeholder="Ex: Motor com ruído, cabo quebrado..."></textarea>
 
         <div class="modal-footer">
-            <button class="btn-ghost" id="devolucao-cancel">Cancelar</button>
-            <button class="btn-confirm" id="devolucao-save">Confirmar Devolução</button>
+            <button type="button" class="btn-ghost" id="devolucao-cancel">Cancelar</button>
+            <button type="button" class="btn-confirm" id="devolucao-save">Confirmar Devolução</button>
         </div>
     </div>
 </div>
@@ -471,7 +471,8 @@
 <div class="overlay" id="overlay"></div>
 
 <!-- Arquivo Script JS Principal (Via Thymeleaf) -->
-<script th:src="@{/scripts/scriptHome.js(v=4)}"></script>
+<script th:src="@{/scripts/checklistUtensilio.js(v=4)}"></script>
+<script th:src="@{/scripts/scriptHome.js(v=6)}"></script>
 <script th:src="@{/scripts/notificacao.js(v=4)}"></script>
 
 </body>

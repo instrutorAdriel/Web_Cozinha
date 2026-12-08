@@ -7,12 +7,29 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ChecklistUtensilioRepository extends JpaRepository<ChecklistUtensilio, Long> {
 
-    List<ChecklistUtensilio> findByFichaIdAndSituacao(Long fichaId, String situacao);
+    @Query("""
+        SELECT c FROM ChecklistUtensilio c
+        JOIN FETCH c.utensilio u
+        WHERE c.cursoFicha.id = :cursoFichaId
+          AND c.situacao = 'A'
+          AND c.id = (
+              SELECT MAX(c2.id)
+              FROM ChecklistUtensilio c2
+              WHERE c2.cursoFicha.id = c.cursoFicha.id
+                AND c2.utensilio.id = c.utensilio.id
+                AND c2.situacao = 'A'
+          )
+    """)
+    List<ChecklistUtensilio> findUltimosAtivosPorCursoFicha(@Param("cursoFichaId") Long cursoFichaId);
 
-    @Query("SELECT c FROM ChecklistUtensilio c JOIN FETCH c.utensilio WHERE c.ficha.id = :fichaId AND c.situacao = 'A'")
-    List<ChecklistUtensilio> findByFichaId(@Param("fichaId") Long fichaId);
+    Optional<ChecklistUtensilio> findFirstByCursoFicha_IdAndUtensilio_IdAndSituacaoOrderByIdDesc(
+            Long cursoFichaId,
+            Long utensilioId,
+            String situacao
+    );
 }

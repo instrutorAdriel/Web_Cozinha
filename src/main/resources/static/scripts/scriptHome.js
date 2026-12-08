@@ -513,7 +513,6 @@ function renderizarSemana(agendamentos, container) {
         const ehHoje = dataISO === dataAtual;
         const receitas = agendamentos.filter(a => String(a.data ?? '').slice(0, 10) === dataISO);
 
-        
         // Abre automaticamente o card do dia atual, mesmo sem receitas.
         const deveAbrir = ehHoje;
         const card = document.createElement('div');
@@ -592,11 +591,8 @@ function limparDetalhesDaTela() {
     }
 
     if ($('checklist-main')) $('checklist-main').innerHTML = '';
-    if ($('util-checklist')) $('util-checklist').innerHTML = '';
     if ($('recipe-name')) $('recipe-name').textContent = 'Nenhuma receita diponivel';
     if ($('turma-badge')) $('turma-badge').textContent = 'N/D';
-    if ($('util-recipe-name')) $('util-recipe-name').textContent = 'Nenhuma Aula diponivel';
-    if ($('util-turma-badge')) $('util-turma-badge').textContent = 'N/D';
 
     atualizarProgresso(
         $('checklist-main'),
@@ -605,12 +601,7 @@ function limparDetalhesDaTela() {
         $('main-progress-bar')
     );
 
-    atualizarProgresso(
-        $('util-checklist'),
-        $('util-progress-text'),
-        $('util-progress-pct'),
-        $('util-progress-bar')
-    );
+    window.ChecklistUtensilioModule?.limpar();
 
     atualizarEstadoBotoesChecklist(false);
 }
@@ -715,7 +706,7 @@ function selecionarAula(fichaId, agendamentoSelecionado = null) {
             atualizarResumoReceita(fichaAtual);
 
             renderChecklistInsumos(detalhes.insumos, fichaAtual, detalhes.insumosSeparados, agendamentoAtual.turma);
-            renderChecklistUtensilios(detalhes.utensilios, fichaAtual, agendamentoAtual.turma);
+            window.ChecklistUtensilioModule?.carregar(fichaAtual, agendamentoAtual.turma);
 
             atualizarEstadoBotoesChecklist(true);
         })
@@ -813,44 +804,6 @@ function renderChecklistInsumos(insumos, ficha, separados = [], turma = null) {
     atualizarProgresso(lista, $('main-progress-text'), $('main-progress-pct'), $('main-progress-bar'));
 }
 
-function renderChecklistUtensilios(checklists, ficha, turma = null) {
-    const lista = $('util-checklist');
-    const nome = $('util-recipe-name');
-    const badge = $('util-turma-badge');
-
-    if (nome) nome.textContent = ficha.nomeFicha || ficha.nome;
-
-    if (badge) {
-        badge.textContent = turma ? (turma.nomeTurma || turma.nome) : '';
-    }
-
-    if (!lista) return;
-
-    lista.innerHTML = checklists.map(check => {
-        const util = check.utensilio;
-        const nomeUtil = util?.nome || util?.nomeUtensilio || 'Utensílio não identificado';
-        const qtd = util?.quantidade || 0;
-        const estado = check.estadoAtual || 'PRONTO';
-        const isInapto = estado !== 'PRONTO';
-        const classeInapto = isInapto ? 'text-muted' : '';
-        const labelInapto = isInapto ? ` <strong style="color:red; font-size:10px;">(${estado})</strong>` : '';
-        const taEmUso = check.dataHoraSaida != null && check.dataHoraEntrada == null;
-        const tagEmUso = taEmUso ? `<span class="estoque-tag" style="background-color: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">Em Uso</span>` : '';
-
-        return `
-          <label class="check-item ${classeInapto}">
-            <input type="checkbox" data-id="${check.id}" data-estado="${estado}" data-em-uso="${taEmUso}">
-            <span class="check-box"><span class="material-symbols-outlined">check</span></span>
-            <span class="check-label">${nomeUtil}${labelInapto}</span>
-            ${tagEmUso}
-            <span class="check-qty">${qtd} un</span>
-          </label>`;
-    }).join('');
-
-    aplicarScrollAdaptativo(lista, checklists.length);
-    atualizarProgresso(lista, $('util-progress-text'), $('util-progress-pct'), $('util-progress-bar'));
-}
-
 function atualizarProgresso(lista, elText, elPct, elBar) {
     if (!lista) return;
     const update = () => {
@@ -886,7 +839,7 @@ if ($('main-btn-reset')) {
     });
 }
 
-// ===== 6. LÓGICA DE AÇÕES DE ESTOQUE E UTENSÍLIOS =====
+// ===== 6. LÓGICA DE AÇÕES DE ESTOQUE =====
 const btnFinishInsumos = $('btn-finish-insumos');
 if (btnFinishInsumos) {
     btnFinishInsumos.addEventListener('click', () => {
@@ -944,175 +897,11 @@ if (btnFinishInsumos) {
             })
             .catch(err => {
                 console.error(err);
+                alert(err.message || "Erro ao confirmar separação de insumos.");
             })
             .finally(() => {
                 btnFinishInsumos.innerText = "Confirmar Separação";
                 btnFinishInsumos.disabled = false;
-            });
-    });
-}
-
-const btnFinishUtensilios = $('btn-finish-utensilios');
-if (btnFinishUtensilios) {
-    btnFinishUtensilios.addEventListener('click', () => {
-        const marcados = document.querySelectorAll(
-            '#util-checklist input[type="checkbox"]:checked'
-        );
-
-        if (marcados.length === 0) {
-            return;
-        }
-
-        const temItemInapto = Array.from(marcados).some(cb => cb.dataset.estado !== 'PRONTO');
-        if (temItemInapto) {
-            return;
-        }
-
-        const temEmUso = Array.from(marcados).some(cb => cb.dataset.emUso === 'true');
-        if (temEmUso) {
-            return;
-        }
-
-        const checklistIds = Array.from(marcados).map(cb => parseInt(cb.dataset.id, 10));
-
-        btnFinishUtensilios.innerText = "Processando...";
-        btnFinishUtensilios.disabled = true;
-
-        fetch('/api/fichas/confirmar-utensilios', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ checklistIds })
-        })
-            .then(async res => {
-                if (!res.ok) {
-                    const erroBackend = await res.text();
-                    throw new Error(erroBackend || "Erro ao confirmar utensílios");
-                }
-                return res.text();
-            })
-            .then(() => {
-                if (fichaAtual) {
-                    const idFicha = fichaAtual.id ?? fichaAtual.idFicha;
-                    fetch(`/api/fichas/${idFicha}/detalhes`)
-                        .then(res => res.json())
-                        .then(detalhes => {
-                            detalhesReceitaAtual = detalhes;
-                            renderChecklistUtensilios(
-                                detalhes.utensilios,
-                                fichaAtual,
-                                agendamentoAtual?.turma
-                            );
-                        });
-                }
-            })
-            .catch(err => {
-                console.error(err);
-            })
-            .finally(() => {
-                btnFinishUtensilios.innerText = "Confirmar Utensílios";
-                btnFinishUtensilios.disabled = false;
-            });
-    });
-}
-
-const devolucaoModal = $('devolucao-modal');
-const btnDevolucao = $('btn-devolucao-utensilios');
-let checklistIdsSelecionadosParaDevolucao = [];
-
-if (btnDevolucao && devolucaoModal) {
-    btnDevolucao.addEventListener('click', () => {
-        const marcados = document.querySelectorAll(
-            '#util-checklist input[type="checkbox"]:checked'
-        );
-
-        if (marcados.length === 0) {
-            return;
-        }
-
-        // Só é possível devolver utensílios que estão marcados como em uso
-        const algumNaoEmUso = Array.from(marcados).some(cb => cb.dataset.emUso !== 'true');
-        if (algumNaoEmUso) {
-            alert('Só é possível registrar a devolução de utensílios que estão em uso.');
-            return;
-        }
-
-        checklistIdsSelecionadosParaDevolucao = Array.from(marcados).map(cb => parseInt(cb.dataset.id, 10));
-
-        const nomesUtensilios = [];
-        if (detalhesReceitaAtual && detalhesReceitaAtual.utensilios) {
-            detalhesReceitaAtual.utensilios.forEach(check => {
-                if (check.utensilio && checklistIdsSelecionadosParaDevolucao.includes(check.id)) {
-                    nomesUtensilios.push(check.utensilio.nomeUtensilio);
-                }
-            });
-        }
-
-        if ($('devolucao-nome-util')) $('devolucao-nome-util').value = nomesUtensilios.join(', ');
-        if ($('devolucao-obs')) $('devolucao-obs').value = 'Devolvido.';
-        if ($('devolucao-estado')) $('devolucao-estado').value = 'PRONTO';
-
-        devolucaoModal.classList.add('show');
-    });
-}
-
-function fecharModalDevolucao() {
-    if (devolucaoModal) {
-        devolucaoModal.classList.remove('show');
-    }
-}
-
-if ($('devolucao-close')) $('devolucao-close').addEventListener('click', fecharModalDevolucao);
-if ($('devolucao-cancel')) $('devolucao-cancel').addEventListener('click', fecharModalDevolucao);
-
-if ($('devolucao-save')) {
-    $('devolucao-save').addEventListener('click', () => {
-        const estadoAtual = $('devolucao-estado') ? $('devolucao-estado').value : 'PRONTO';
-        const obs = $('devolucao-obs') ? $('devolucao-obs').value.trim() : '';
-
-        if (checklistIdsSelecionadosParaDevolucao.length === 0) {
-            return;
-        }
-
-        const btnSave = $('devolucao-save');
-        btnSave.innerText = "Processando...";
-        btnSave.disabled = true;
-
-        fetch('/api/fichas/devolver-utensilio', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                checklistIds: checklistIdsSelecionadosParaDevolucao,
-                estadoAtual: estadoAtual,
-                observacao: obs
-            })
-        })
-            .then(res => {
-                if (!res.ok) throw new Error("Erro ao registrar devolução");
-                return res.text();
-            })
-            .then(() => {
-                fecharModalDevolucao();
-
-                if (fichaAtual) {
-                    const idFicha = fichaAtual.id ?? fichaAtual.idFicha;
-                    fetch(`/api/fichas/${idFicha}/detalhes`)
-                        .then(res => res.json())
-                        .then(detalhes => {
-                            detalhesReceitaAtual = detalhes;
-                            renderChecklistUtensilios(
-                                detalhes.utensilios,
-                                fichaAtual,
-                                agendamentoAtual?.turma
-                            );
-                        });
-                }
-            })
-            .catch(err => {
-                console.error(err);
-            })
-            .finally(() => {
-                btnSave.innerText = "Confirmar Devolução";
-                btnSave.disabled = false;
             });
     });
 }
