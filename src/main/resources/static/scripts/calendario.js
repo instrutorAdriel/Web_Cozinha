@@ -8,7 +8,8 @@ const CalendarioSIGEC = {
         cacheDisponiveis: [],
         fichasAlocando: new Set(),
         agendamentosDesalocando: new Set(),
-        abortControllerDia: null
+        abortControllerDia: null,
+        termoBusca: ""
     },
 
     elements: {
@@ -19,7 +20,10 @@ const CalendarioSIGEC = {
         containerAlocadas: document.getElementById("cal-allocated"),
         containerDisponiveis: document.getElementById("cal-available"),
         btnPrev: document.getElementById("cal-prev"),
-        btnNext: document.getElementById("cal-next")
+        btnNext: document.getElementById("cal-next"),
+        inputBusca: document.getElementById("cal-recipe-search"),
+        btnLimparBusca: document.getElementById("cal-search-clear"),
+        dropdownBusca: document.getElementById("cal-search-dropdown")
     },
 
     nomesMeses: [
@@ -46,7 +50,7 @@ const CalendarioSIGEC = {
     },
 
     bindEvents() {
-        const { selectTurma, btnPrev, btnNext } = this.elements;
+        const { selectTurma, btnPrev, btnNext, inputBusca, btnLimparBusca, dropdownBusca } = this.elements;
 
         if (selectTurma) {
             selectTurma.addEventListener("change", () => {
@@ -55,6 +59,7 @@ const CalendarioSIGEC = {
                 }
                 this.state.fichasAlocando.clear();
                 this.state.agendamentosDesalocando.clear();
+                this.limparPesquisa(false);
                 this.sincronizarTudoDaTurma(true);
             });
         }
@@ -66,6 +71,178 @@ const CalendarioSIGEC = {
         if (btnNext) {
             btnNext.addEventListener("click", () => this.mudarMes(1));
         }
+
+        // Eventos do Filtro de Pesquisa (Estilo App Android)
+        if (inputBusca) {
+            inputBusca.addEventListener("input", (e) => {
+                this.aplicarFiltroPesquisa(e.target.value, true);
+            });
+
+            inputBusca.addEventListener("focus", () => {
+                if (this.state.termoBusca.trim().length > 0) {
+                    this.renderizarDropdownBusca();
+                }
+            });
+
+            inputBusca.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    if (dropdownBusca && !dropdownBusca.hidden) {
+                        dropdownBusca.hidden = true;
+                    } else {
+                        this.limparPesquisa(true);
+                    }
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    const primeiraOpcao = dropdownBusca ? dropdownBusca.querySelector(".cal-search-option") : null;
+                    if (primeiraOpcao) {
+                        primeiraOpcao.click();
+                    }
+                }
+            });
+        }
+
+        if (btnLimparBusca) {
+            btnLimparBusca.addEventListener("click", () => {
+                this.limparPesquisa(true);
+                if (inputBusca) inputBusca.focus();
+            });
+        }
+
+        // Fecha o dropdown ao clicar fora da caixa de busca
+        document.addEventListener("click", (e) => {
+            if (!dropdownBusca || dropdownBusca.hidden) return;
+            const dentroDaBusca = e.target.closest(".cal-search-wrapper");
+            if (!dentroDaBusca) {
+                dropdownBusca.hidden = true;
+            }
+        });
+    },
+
+    // =========================================================
+    // FILTRO E AUTOCOMPLETE DE RECEITAS NO CALENDÁRIO
+    // =========================================================
+    normalizarTextoBusca(texto) {
+        return (texto || "")
+            .toString()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    },
+
+    formatarDataCurta(dataIso) {
+        if (!dataIso || !dataIso.includes("-")) return "";
+        const [, mes, dia] = dataIso.split("-");
+        return `${dia}/${mes}`;
+    },
+
+    obterAgendamentosFiltrados() {
+        const termo = this.normalizarTextoBusca(this.state.termoBusca);
+        if (!termo) return [];
+
+        return this.state.cacheAgendamentos
+            .filter(ag => this.normalizarTextoBusca(ag.nome).includes(termo))
+            .sort((a, b) => (a.dataIso || "").localeCompare(b.dataIso || ""));
+    },
+
+    aplicarFiltroPesquisa(valorBruto, exibirDropdown = true) {
+        const { btnLimparBusca, dropdownBusca } = this.elements;
+        this.state.termoBusca = valorBruto || "";
+        const temTexto = this.state.termoBusca.trim().length > 0;
+
+        if (btnLimparBusca) {
+            btnLimparBusca.hidden = !temTexto;
+        }
+
+        this.atualizarBolinhasNoGrid();
+
+        if (temTexto && exibirDropdown) {
+            this.renderizarDropdownBusca();
+        } else if (dropdownBusca) {
+            dropdownBusca.hidden = true;
+        }
+    },
+
+    limparPesquisa(atualizarGrid = true) {
+        const { inputBusca, btnLimparBusca, dropdownBusca } = this.elements;
+        this.state.termoBusca = "";
+        if (inputBusca) inputBusca.value = "";
+        if (btnLimparBusca) btnLimparBusca.hidden = true;
+        if (dropdownBusca) {
+            dropdownBusca.hidden = true;
+            dropdownBusca.innerHTML = "";
+        }
+        if (atualizarGrid) {
+            this.atualizarBolinhasNoGrid();
+        }
+    },
+
+    renderizarDropdownBusca() {
+        const { dropdownBusca } = this.elements;
+        if (!dropdownBusca) return;
+
+        const resultados = this.obterAgendamentosFiltrados();
+        dropdownBusca.innerHTML = "";
+
+        if (resultados.length === 0) {
+            dropdownBusca.innerHTML = '<li class="cal-search-empty">Nenhuma receita encontrada nesta turma.</li>';
+            dropdownBusca.hidden = false;
+            return;
+        }
+
+        resultados.forEach(ag => {
+            const li = document.createElement("li");
+            li.className = "cal-search-option";
+            li.textContent = ag.nome;
+            li.title = ag.nome;
+
+            li.addEventListener("click", () => {
+                this.selecionarResultadoBusca(ag);
+            });
+
+            dropdownBusca.appendChild(li);
+        });
+
+        dropdownBusca.hidden = false;
+    },
+
+    selecionarResultadoBusca(agendamento) {
+        const { inputBusca, dropdownBusca, btnLimparBusca } = this.elements;
+        if (!agendamento || !agendamento.dataIso) return;
+
+        // Preenche o campo com o nome exato da receita e fecha o dropdown
+        this.state.termoBusca = agendamento.nome;
+        if (inputBusca) inputBusca.value = agendamento.nome;
+        if (btnLimparBusca) btnLimparBusca.hidden = false;
+        if (dropdownBusca) dropdownBusca.hidden = true;
+
+        const [anoStr, mesStr, diaStr] = agendamento.dataIso.split("-");
+        const anoDestino = parseInt(anoStr, 10);
+        const mesDestino = parseInt(mesStr, 10) - 1;
+        const diaDestino = parseInt(diaStr, 10);
+
+        const mudouMesOuAno =
+            this.state.dataAtual.getFullYear() !== anoDestino ||
+            this.state.dataAtual.getMonth() !== mesDestino;
+
+        this.state.diaSelecionado = diaDestino;
+
+        if (mudouMesOuAno) {
+            this.state.dataAtual.setDate(1);
+            this.state.dataAtual.setFullYear(anoDestino);
+            this.state.dataAtual.setMonth(mesDestino);
+            this.renderizarGrid();
+        } else {
+            const { grid } = this.elements;
+            if (grid) {
+                grid.querySelectorAll(".day-cell").forEach(c => c.classList.remove("active-selected"));
+                const celulaAlvo = grid.querySelector(`.day-cell[data-date="${agendamento.dataIso}"]`);
+                if (celulaAlvo) celulaAlvo.classList.add("active-selected");
+            }
+            this.atualizarBolinhasNoGrid();
+        }
+
+        this.selecionarDiaInstantaneo(diaDestino);
     },
 
     // =========================================================
@@ -435,7 +612,6 @@ const CalendarioSIGEC = {
         const temInsumo = msg.includes("insumo") || msg.includes("separad");
         const temUtensilio = msg.includes("utens") || msg.includes("em uso");
 
-        // 1. Insumos separados E utensílios retirados em uso
         if (temInsumo && temUtensilio) {
             return {
                 icone: "lock",
@@ -446,7 +622,6 @@ const CalendarioSIGEC = {
             };
         }
 
-        // 2. Somente utensílios retirados em uso
         if (temUtensilio) {
             return {
                 icone: "lock",
@@ -457,7 +632,6 @@ const CalendarioSIGEC = {
             };
         }
 
-        // 3. Somente insumos já separados
         if (temInsumo) {
             return {
                 icone: "lock",
@@ -468,7 +642,6 @@ const CalendarioSIGEC = {
             };
         }
 
-        // 4. Receita já agendada na turma
         if (msg.includes("já está agendada")) {
             return {
                 icone: "event_repeat",
@@ -477,7 +650,6 @@ const CalendarioSIGEC = {
             };
         }
 
-        // 5. Feriado ou final de semana
         if (msg.includes("feriado") || msg.includes("finais de semana")) {
             return {
                 icone: "event_busy",
@@ -486,7 +658,6 @@ const CalendarioSIGEC = {
             };
         }
 
-        // 6. Fallback limpo (caso o servidor devolva erro técnico)
         return {
             icone: "lock",
             titulo: tituloBase,
@@ -796,21 +967,44 @@ const CalendarioSIGEC = {
         }
     },
 
-    //ROS MODIFICADO ATE A PASGINA 802 A 923 =========================================================
-    // MONTAGEM DO GRID E BOLINHAS INDICADORAS (AULAS E FERIADOS)
+    // =========================================================
+    // MONTAGEM DO GRID E BOLINHAS INDICADORAS (COM FILTRO DE BUSCA)
     // =========================================================
     atualizarBolinhasNoGrid() {
         const { grid } = this.elements;
         if (!grid) return;
 
+        const termoBusca = this.normalizarTextoBusca(this.state.termoBusca);
+        const filtrando = termoBusca.length > 0;
+
+        // Mapa de quantas fichas correspondem à busca por dataIso
+        const matchesPorData = {};
+        if (filtrando) {
+            this.state.cacheAgendamentos.forEach(ag => {
+                if (ag.dataIso && this.normalizarTextoBusca(ag.nome).includes(termoBusca)) {
+                    matchesPorData[ag.dataIso] = (matchesPorData[ag.dataIso] || 0) + 1;
+                }
+            });
+        }
+
         grid.querySelectorAll(".day-cell[data-date]").forEach(celula => {
             const dataIso = celula.getAttribute("data-date");
-            const qtdFichas = this.state.alocacoesPorData[dataIso] || 0;
+            const qtdTotal = this.state.alocacoesPorData[dataIso] || 0;
+            const qtdMatches = filtrando ? (matchesPorData[dataIso] || 0) : qtdTotal;
+
+            celula.classList.remove("search-match", "search-dimmed");
+            if (filtrando) {
+                if (qtdMatches > 0) {
+                    celula.classList.add("search-match");
+                } else {
+                    celula.classList.add("search-dimmed");
+                }
+            }
 
             const containerAntigo = celula.querySelector(".indicator-dots");
             if (containerAntigo) containerAntigo.remove();
 
-            if (qtdFichas > 0) {
+            if (qtdMatches > 0) {
                 const dotsContainer = document.createElement("div");
                 dotsContainer.className = "indicator-dots";
                 Object.assign(dotsContainer.style, {
@@ -822,7 +1016,7 @@ const CalendarioSIGEC = {
                     marginTop: "auto"
                 });
 
-                for (let k = 0; k < qtdFichas; k++) {
+                for (let k = 0; k < qtdMatches; k++) {
                     const dot = document.createElement("div");
                     dot.className = "dot orange";
                     Object.assign(dot.style, {
@@ -924,7 +1118,7 @@ const CalendarioSIGEC = {
         this.atualizarBolinhasNoGrid();
     },
 
-    // ROSS MODIFICADO ATE A PAGINA 923=========================================================
+    // =========================================================
     // CRIAÇÃO DO CARD (LIMPO E COM TRAVA DE LOADING)
     // =========================================================
     criarCardFicha(item, acaoOuStatus, acaoOpcional) {
