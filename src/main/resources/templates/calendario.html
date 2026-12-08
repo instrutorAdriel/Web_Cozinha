@@ -16,34 +16,24 @@
 
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-
         <img
                 th:src="@{/img/logo-branca-senac-fecomercio.png}"
                 alt="SENAC – Fecomércio Sesc"
                 class="brand-logo-img"
         >
-
         <div class="brand-text">
-
-            <h1 class="brand-title">
-                SIGEC
-            </h1>
-
-            <p class="brand-sub">
-                Painel do Instrutor
-            </p>
-
+            <h1 class="brand-title">SIGEC</h1>
+            <p class="brand-sub">Painel do Instrutor</p>
         </div>
     </div>
 
-
-        <!-- Links de Navegação Principal -->
-        <nav class="sidebar-nav">
-            <p class="nav-group">Menu</p>
-            <a th:href="@{/home}" class="nav-item" ><span class="material-symbols-outlined">home</span><span>Início</span></a>
-            <a href="#" class="nav-item active"><span class="material-symbols-outlined">calendar_month</span><span>Calendário</span></a>
-            <a th:href="@{/receitas}" class="nav-item"><span class="material-symbols-outlined">menu_book</span><span>Receitas</span></a>
-        </nav>
+    <!-- Links de Navegação Principal -->
+    <nav class="sidebar-nav">
+        <p class="nav-group">Menu</p>
+        <a th:href="@{/home}" class="nav-item"><span class="material-symbols-outlined">home</span><span>Início</span></a>
+        <a href="#" class="nav-item active"><span class="material-symbols-outlined">calendar_month</span><span>Calendário</span></a>
+        <a th:href="@{/receitas}" class="nav-item"><span class="material-symbols-outlined">menu_book</span><span>Receitas</span></a>
+    </nav>
 
     <!-- Rodapé da Sidebar (Botão de Sair) -->
     <div class="sidebar-footer">
@@ -59,28 +49,19 @@
 <!-- MODAL DE CONFIRMAÇÃO DE SAÍDA -->
 <div class="modal-overlay" id="confirmacaoSaida">
     <div class="modal flight-accent">
-
         <div class="modal-head">
             <h3 class="modal-title">Confirmar Saída</h3>
         </div>
-
         <p>Tem certeza que deseja sair do sistema?</p>
-
         <div class="modal-footer">
-            <button type="button" class="btn-ghost" id="btnNao">
-                Cancelar
-            </button>
-
-            <button type="button" class="btn-confirm" id="btnSim">
-                Sim, sair
-            </button>
+            <button type="button" class="btn-ghost" id="btnNao">Cancelar</button>
+            <button type="button" class="btn-confirm" id="btnSim">Sim, sair</button>
         </div>
-
     </div>
 </div>
 
 <!-- ==========================================================================
-     BARRA SUPERIOR DE FERRAMENTAS (TOPBAR) - CORRIGIDA E PADRONIZADA
+     BARRA SUPERIOR DE FERRAMENTAS (TOPBAR)
      ========================================================================== -->
 <header class="topbar">
     <div class="topbar-left">
@@ -88,20 +69,16 @@
         <div class="breadcrumb">
             <span class="crumb-muted">SIGEC</span>
             <span class="material-symbols-outlined crumb-sep">chevron_right</span>
-            <span class="crumb-current">Calendário </span>
+            <span class="crumb-current">Calendário</span>
         </div>
     </div>
 
     <div class="topbar-actions">
         <div class="topbar-actions">
-
             <label class="field-label" for="turma-select">TURMA / LABORATÓRIO</label>
-
             <div class="select-wrap">
                 <select id="turma-select">
-                    <option value="selected">
-                        Nenhuma Turma Vinculada
-                    </option>
+                    <option value="selected">Nenhuma Turma Vinculada</option>
                 </select>
                 <span class="material-symbols-outlined select-arrow">expand_more</span>
             </div>
@@ -119,33 +96,13 @@
                     <button class="notif-clear" id="notif-clear">Marcar todas como lidas</button>
                 </div>
                 <div class="notif-list">
-
-                    <div
-                            th:each="notif : ${notificacoes}"
-                            class="notif-item unread"
-                    >
-
+                    <div th:each="notif : ${notificacoes}" class="notif-item unread">
                         <div class="notif-icon">
-
-                            <span class="material-symbols-outlined">
-                                info
-                            </span>
-
+                            <span class="material-symbols-outlined">info</span>
                         </div>
-
-
                         <div class="notif-body">
-
-                            <p
-                                    class="notif-title"
-                                    th:text="${notif.titulo}"
-                            ></p>
-
-                            <p
-                                    class="notif-text"
-                                    th:text="${notif.mensagem}"
-                            ></p>
-
+                            <p class="notif-title" th:text="${notif.titulo}"></p>
+                            <p class="notif-text" th:text="${notif.mensagem}"></p>
                         </div>
                     </div>
                 </div>
@@ -160,153 +117,96 @@
         <section class="cal-calendar-section">
             <div class="cal-card-header">
                 <div class="cal-header-title">
-
-                    <span class="material-symbols-outlined">
-                        calendar_month
-                    </span>
-
-                    <h2>
-                        Planejamento de Aulas
-                    </h2>
-
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    <h2>Planejamento de Aulas</h2>
                 </div>
 
                 <div class="cal-header-controls">
-
-
-                    <button
-                            class="btn-cal-arrow"
-                            id="cal-prev"
-                    >
-
-                        <span class="material-symbols-outlined">
-                            chevron_left
-                        </span>
-
+                    <button class="btn-cal-arrow" id="cal-prev">
+                        <span class="material-symbols-outlined">chevron_left</span>
                     </button>
 
+                    <span class="cal-month-indicator" id="cal-month">Junho 2026</span>
 
-                    <span
-                            class="cal-month-indicator"
-                            id="cal-month"
-                    >
-                        Junho 2026
-                    </span>
-
-
-                    <button
-                            class="btn-cal-arrow"
-                            id="cal-next"
-                    >
-
-                        <span class="material-symbols-outlined">
-                            chevron_right
-                        </span>
-
+                    <button class="btn-cal-arrow" id="cal-next">
+                        <span class="material-symbols-outlined">chevron_right</span>
                     </button>
                 </div>
             </div>
 
             <div class="cal-grid-container">
                 <div class="cal-weekdays-grid">
-
                     <span>DOM</span>
-
                     <span>SEG</span>
-
                     <span>TER</span>
-
                     <span>QUA</span>
-
                     <span>QUI</span>
-
                     <span>SEX</span>
-
                     <span>SÁB</span>
-
                 </div>
 
-
                 <!-- DIAS GERADOS PELO JAVASCRIPT -->
-
-                <div
-                        class="cal-days-grid"
-                        id="cal-grid"
-                ></div>
-
-
+                <div class="cal-days-grid" id="cal-grid"></div>
 
                 <!-- LEGENDA -->
-
                 <div class="cal-legend-footer">
-
-
                     <span class="legend-item">
-
                         <i class="badge orange"></i>
-
                         Com aula agendada
-
                     </span>
-
-
                     <span class="legend-item">
-
                         <i class="badge red"></i>
-
                         Feriado / Recesso institucional
-
                     </span>
-
-
                     <span class="legend-item">
-
                         <i class="badge gray"></i>
-
                         Fim de semana
-
                     </span>
-
-
                 </div>
             </div>
         </section>
 
-
-
         <!-- =====================================================
-             PAINEL LATERAL
+             PAINEL LATERAL (COM PESQUISA DENTRO, ACIMA DA DATA)
              ===================================================== -->
+        <aside class="cal-side-panel" id="cal-day-panel">
 
-        <aside
-                class="cal-side-panel"
-                id="cal-day-panel"
-        >
+            <!-- CAMPO DE PESQUISA DE RECEITAS COM DROPDOWN (ESTILO APP ANDROID) -->
+            <div class="cal-search-wrapper">
+                <div class="cal-search-box">
+                    <span class="material-symbols-outlined cal-search-icon">search</span>
+                    <input
+                            type="text"
+                            id="cal-recipe-search"
+                            class="cal-search-input"
+                            placeholder="Pesquisar receita..."
+                            autocomplete="off"
+                    >
+                    <button
+                            type="button"
+                            id="cal-search-clear"
+                            class="cal-search-clear"
+                            title="Limpar pesquisa"
+                            hidden
+                    >
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
 
+                <!-- LISTA SUSPENSA DE SUGESTÕES (AUTOCOMPLETE) -->
+                <ul class="cal-search-dropdown" id="cal-search-dropdown" hidden></ul>
+            </div>
 
-            <h2
-                    class="panel-date-title"
-                    id="cal-panel-date"
-            >
-                16 De Junho, 2026
-            </h2>
-
-
+            <h2 class="panel-date-title" id="cal-panel-date">16 De Junho, 2026</h2>
 
             <div class="panel-section">
-                <h3 class="panel-section-title">
-                    FICHAS DATADAS
-                </h3>
-                <div class="fiche-stack" id="cal-allocated">
-                </div>
+                <h3 class="panel-section-title">FICHAS DATADAS</h3>
+                <div class="fiche-stack" id="cal-allocated"></div>
             </div>
 
             <div class="panel-section">
-                <h3 class="panel-section-title">
-                    FICHAS DISPONÍVEIS
-                </h3>
-                <div class="fiche-stack" id="cal-available">
-                </div>
+                <h3 class="panel-section-title">FICHAS DISPONÍVEIS</h3>
+                <div class="fiche-stack" id="cal-available"></div>
             </div>
 
         </aside>
@@ -317,6 +217,4 @@
 <script th:src="@{/scripts/calendario.js}"></script>
 <script th:src="@{/scripts/notificacao.js}"></script>
 </body>
-
-
 </html>

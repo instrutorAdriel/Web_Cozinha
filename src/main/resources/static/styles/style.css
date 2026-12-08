@@ -763,7 +763,6 @@ main,
     color: #fff;
     font-weight: 600;
 }
-/* Secção do Calendário Dinâmico */
 .cal-dashboard-layout {
     display: flex;
     background-color: var(--ui-surface);
@@ -4007,3 +4006,147 @@ body {
 .tag-status.pendente { background-color: #fff3cd; color: #856404; }
 .tag-status.negado   { background-color: #f8d7da; color: #721c24; }
 .tag-status.aprovado { background-color: #d4edda; color: #155724; }
+
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+   CAMPO DE PESQUISA E DROPDOWN LIMPO DENTRO DO PAINEL LATERAL
+   ========================================================================== */
+.cal-search-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: -4px;
+}
+
+.cal-search-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    margin-bottom: 0;
+}
+
+.cal-search-box:focus-within {
+    border-color: #0b2545;
+    box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.12);
+}
+
+.cal-search-icon {
+    color: #94a3b8;
+    font-size: 20px;
+    margin-right: 8px;
+    user-select: none;
+}
+
+.cal-search-box:focus-within .cal-search-icon {
+    color: #0b2545;
+}
+
+.cal-search-input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0f172a;
+    background: transparent;
+}
+
+.cal-search-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.cal-search-clear {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 50%;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.cal-search-clear .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.cal-search-clear:hover {
+    color: #0f172a;
+    background-color: #e2e8f0;
+}
+
+.cal-search-clear[hidden] {
+    display: none;
+}
+
+/* Lista suspensa de resultados (sem bolinha, sem lupa e sem data) */
+.cal-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(11, 37, 69, 0.14);
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 50;
+}
+
+.cal-search-dropdown[hidden] {
+    display: none;
+}
+
+.cal-search-option {
+    list-style: none !important;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cal-search-option:hover {
+    background-color: #f1f5f9;
+    color: #0b2545;
+}
+
+.cal-search-empty {
+    list-style: none !important;
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #64748b;
+    font-style: italic;
+}
+
+/* Destaque nos dias do grid durante a pesquisa */
+.day-cell.search-dimmed {
+    opacity: 0.45;
+}
+
+.day-cell.search-match {
+    border: 2px solid #f2911b !important;
+    background-color: #fffaf3 !important;
+}
