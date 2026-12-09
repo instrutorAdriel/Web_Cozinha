@@ -1347,7 +1347,7 @@ main,
     padding: 6px 14px;
     border: none;
     border-radius: var(--r-full);
-    background-color: #F7941D;
+    background-color: var(--secondary-container);
     color: var(--primary);
     font-size: 12px;
     font-weight: 700;
