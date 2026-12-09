@@ -1327,9 +1327,49 @@ main,
 }
 .progress-info {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
     font-size: 13px;
-    margin-bottom: 8px
+    margin-bottom: 10px;
+}
+
+.progress-stats {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.btn-marcar-tudo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: var(--r-full);
+    background-color: #F7941D;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.btn-marcar-tudo .material-symbols-outlined {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.btn-marcar-tudo:hover:not(:disabled) {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+}
+
+.btn-marcar-tudo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
 }
 .progress-track {
     width: 100%;
