@@ -4,7 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nova Senha - SIGEC</title>
-    <link rel="icon" type="image/png" th:href="@{/img/Ícone SIGEC.png}">
+    <link rel="icon" type="image/png" th:href="@{/img/icon-sigec-192.png}">
+
+    <!-- PWA / Atalho Tela Inicial (iOS e Android) -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#002747">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIGEC">
+    <link rel="apple-touch-icon" th:href="@{/img/icon-sigec-180.png}">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/styles/style.css}">
 </head>
@@ -68,5 +77,10 @@
     </div>
 </div>
 <script th:src="@{/scripts/script.js}"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.error('Erro SW:', err));
+    }
+</script>
 </body>
 </html>

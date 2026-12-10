@@ -1,0 +1,23 @@
+{
+  "name": "SIGEC - Painel do Instrutor",
+  "short_name": "SIGEC",
+  "description": "Sistema de Gerenciamento de Estoque da Cozinha - Senac",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#002747",
+  "theme_color": "#002747",
+  "icons": [
+    {
+      "src": "/img/icon-sigec-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/icon-sigec-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

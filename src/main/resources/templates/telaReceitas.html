@@ -4,7 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENAC SIGEC — Receitas</title>
-    <link rel="icon" type="image/png" th:href="@{/img/Ícone SIGEC.png}">
+    <link rel="icon" type="image/png" th:href="@{/img/icon-sigec-192.png}">
+
+    <!-- PWA / Atalho Tela Inicial (iOS e Android) -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#002747">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIGEC">
+    <link rel="apple-touch-icon" th:href="@{/img/icon-sigec-180.png}">
+
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/styles/style.css}">
@@ -115,61 +124,66 @@
                 </div>
 
             </div>
-    </header>
+        </header>
 
-    <!-- CORPO PRINCIPAL -->
-    <main>
-        <div class="content-receitas">
-            <div class="workspace-area">
+        <!-- CORPO PRINCIPAL -->
+        <main>
+            <div class="content-receitas">
+                <div class="workspace-area">
 
-                <!-- Coluna de Filtros e Listagem -->
-                <aside class="recipes-list-pane">
-                    <div class="status-tabs">
-                        <button class="status-tab-btn active" data-status="todas">Todas</button>
-                        <button class="status-tab-btn" data-status="disponivel">Disponíveis</button>
-                        <button class="status-tab-btn" data-status="datadas">Datadas</button>
-                    </div>
-
-                    <div class="category-filter-section" hidden>
-                        <div class="category-header">
-                            <span class="category-title">CATEGORIA DA RECEITA</span>
-                            <span class="category-count" id="recipeCountLabel">0 receitas</span>
+                    <!-- Coluna de Filtros e Listagem -->
+                    <aside class="recipes-list-pane">
+                        <div class="status-tabs">
+                            <button class="status-tab-btn active" data-status="todas">Todas</button>
+                            <button class="status-tab-btn" data-status="disponivel">Disponíveis</button>
+                            <button class="status-tab-btn" data-status="datadas">Datadas</button>
                         </div>
-                        <div class="category-tags" id="categoryTabs">
-                            <button class="cat-pill active" data-cat="todas">Todas</button>
-                            <button class="cat-pill" data-cat="Doces e Sobremesas">Doces e Sobremesas</button>
-                            <button class="cat-pill" data-cat="Bolos e Tortas">Bolos e Tortas</button>
-                            <button class="cat-pill" data-cat="Carnes">Carnes</button>
-                            <button class="cat-pill" data-cat="Aves">Aves</button>
-                            <button class="cat-pill" data-cat="Peixes e Frutos do Mar">Peixes e Frutos do Mar</button>
-                            <button class="cat-pill" data-cat="Massas">Massas</button>
-                            <button class="cat-pill" data-cat="Saladas, Molhos e Acompanhamentos">Saladas, Molhos e Acompanhamentos</button>
-                            <button class="cat-pill" data-cat="Sopas">Sopas</button>
-                            <button class="cat-pill" data-cat="Prato Único">Prato Único</button>
-                            <button class="cat-pill" data-cat="Lanches">Lanches</button>
-                            <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
+
+                        <div class="category-filter-section" hidden>
+                            <div class="category-header">
+                                <span class="category-title">CATEGORIA DA RECEITA</span>
+                                <span class="category-count" id="recipeCountLabel">0 receitas</span>
+                            </div>
+                            <div class="category-tags" id="categoryTabs">
+                                <button class="cat-pill active" data-cat="todas">Todas</button>
+                                <button class="cat-pill" data-cat="Doces e Sobremesas">Doces e Sobremesas</button>
+                                <button class="cat-pill" data-cat="Bolos e Tortas">Bolos e Tortas</button>
+                                <button class="cat-pill" data-cat="Carnes">Carnes</button>
+                                <button class="cat-pill" data-cat="Aves">Aves</button>
+                                <button class="cat-pill" data-cat="Peixes e Frutos do Mar">Peixes e Frutos do Mar</button>
+                                <button class="cat-pill" data-cat="Massas">Massas</button>
+                                <button class="cat-pill" data-cat="Saladas, Molhos e Acompanhamentos">Saladas, Molhos e Acompanhamentos</button>
+                                <button class="cat-pill" data-cat="Sopas">Sopas</button>
+                                <button class="cat-pill" data-cat="Prato Único">Prato Único</button>
+                                <button class="cat-pill" data-cat="Lanches">Lanches</button>
+                                <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
 
 
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="search-input-wrap">
-                        <span class="material-symbols-outlined search-icon">search</span>
-                        <input type="text" id="recipe-search" placeholder="Buscar receita ou ingrediente..." autocomplete="off">
-                    </div>
+                        <div class="search-input-wrap">
+                            <span class="material-symbols-outlined search-icon">search</span>
+                            <input type="text" id="recipe-search" placeholder="Buscar receita ou ingrediente..." autocomplete="off">
+                        </div>
 
-                    <div id="listCol" class="scrollable-list"></div>
-                </aside>
+                        <div id="listCol" class="scrollable-list"></div>
+                    </aside>
 
-                <!-- Detalhe da Receita Selecionada -->
-                <section id="detailCol" class="recipe-detail-pane"></section>
+                    <!-- Detalhe da Receita Selecionada -->
+                    <section id="detailCol" class="recipe-detail-pane"></section>
 
+                </div>
             </div>
-        </div>
-    </main>
-</div>
+        </main>
+    </div>
 </div>
 <script th:src="@{/scripts/scriptReceitas.js}"></script>
 <script th:src="@{/scripts/notificacao.js}"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.error('Erro SW:', err));
+    }
+</script>
 </body>
 </html>

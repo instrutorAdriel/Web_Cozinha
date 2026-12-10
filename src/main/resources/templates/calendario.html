@@ -4,7 +4,16 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>SENAC SIGEC — Calendário de Planejamento</title>
-    <link rel="icon" type="image/png" th:href="@{/img/Ícone SIGEC.png}">
+    <link rel="icon" type="image/png" th:href="@{/img/icon-sigec-192.png}">
+
+    <!-- PWA / Atalho Tela Inicial (iOS e Android) -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#002747">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIGEC">
+    <link rel="apple-touch-icon" th:href="@{/img/icon-sigec-180.png}">
+
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
@@ -37,13 +46,13 @@
     </div>
 
 
-        <!-- Links de Navegação Principal -->
-        <nav class="sidebar-nav">
-            <p class="nav-group">Menu</p>
-            <a th:href="@{/home}" class="nav-item" ><span class="material-symbols-outlined">home</span><span>Início</span></a>
-            <a href="#" class="nav-item active"><span class="material-symbols-outlined">calendar_month</span><span>Calendário</span></a>
-            <a th:href="@{/receitas}" class="nav-item"><span class="material-symbols-outlined">menu_book</span><span>Receitas</span></a>
-        </nav>
+    <!-- Links de Navegação Principal -->
+    <nav class="sidebar-nav">
+        <p class="nav-group">Menu</p>
+        <a th:href="@{/home}" class="nav-item" ><span class="material-symbols-outlined">home</span><span>Início</span></a>
+        <a href="#" class="nav-item active"><span class="material-symbols-outlined">calendar_month</span><span>Calendário</span></a>
+        <a th:href="@{/receitas}" class="nav-item"><span class="material-symbols-outlined">menu_book</span><span>Receitas</span></a>
+    </nav>
 
     <!-- Rodapé da Sidebar (Botão de Sair) -->
     <div class="sidebar-footer">
@@ -316,6 +325,11 @@
 
 <script th:src="@{/scripts/calendario.js}"></script>
 <script th:src="@{/scripts/notificacao.js}"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.error('Erro SW:', err));
+    }
+</script>
 </body>
 
 

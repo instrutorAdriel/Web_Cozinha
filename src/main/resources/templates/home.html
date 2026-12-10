@@ -5,7 +5,15 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>SENAC SIGEC - Painel do Instrutor</title>
 
-    <link rel="icon" type="image/png" th:href="@{/img/Ícone SIGEC.png}">
+    <link rel="icon" type="image/png" th:href="@{/img/icon-sigec-192.png}">
+
+    <!-- PWA / Atalho Tela Inicial (iOS e Android) -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#002747">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SIGEC">
+    <link rel="apple-touch-icon" th:href="@{/img/icon-sigec-180.png}">
 
     <!-- Fontes do Google (Tipografia do Sistema) -->
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap"
@@ -486,6 +494,11 @@
 <script th:src="@{/scripts/checklistUtensilio.js(v=5)}"></script>
 <script th:src="@{/scripts/scriptHome.js(v=7)}"></script>
 <script th:src="@{/scripts/notificacao.js(v=4)}"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.error('Erro SW:', err));
+    }
+</script>
 
 </body>
 </html>
