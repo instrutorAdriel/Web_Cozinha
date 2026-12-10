@@ -4272,3 +4272,350 @@ body {
         gap: 6px !important;
     }
 }
+
+/* ==========================================================================
+   AJUSTES DE RESPONSIVIDADE MOBILE E TABLET (EXCETO CALENDÁRIO)
+   ========================================================================== */
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Unifica abertura da sidebar (suporta tanto .open quanto .show) */
+@media (max-width: 1024px) {
+    .sidebar {
+        height: 100vh;
+        height: 100dvh;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open,
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .topbar {
+        left: 0 !important;
+    }
+
+    .menu-toggle {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Libera a largura total dos containers principais (preservando o calendário) */
+    main,
+    .main,
+    .main-container,
+    .main-container-receita {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+    }
+
+    .content,
+    .content-receitas {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 20px 16px !important;
+        gap: 20px !important;
+    }
+
+    .dashboard-top-grid,
+    .checklists-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    .workspace-area {
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+
+    .recipes-list-pane,
+    .recipe-detail-pane {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-height: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    /* --- Topbar e Seletor de Turma --- */
+    .topbar {
+        padding: 0 12px !important;
+        gap: 8px;
+    }
+
+    .topbar-left {
+        gap: 6px;
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    .crumb-muted,
+    .crumb-sep {
+        display: none !important;
+    }
+
+    .crumb-current {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .topbar-actions {
+        gap: 8px !important;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
+    .turma-select-group {
+        gap: 0 !important;
+        flex: 1;
+        max-width: 185px;
+        min-width: 0;
+    }
+
+    .turma-select-group .field-label {
+        display: none !important;
+    }
+
+    .turma-select-group .select-wrap {
+        width: 100%;
+        margin-bottom: 0 !important;
+    }
+
+    #turma-select,
+    .turma-select-group select {
+        width: 100% !important;
+        padding: 7px 28px 7px 10px !important;
+        font-size: 12px !important;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    /* Compacta bloco de perfil caso exibido na topbar */
+    .user-box {
+        padding-left: 8px !important;
+        gap: 8px !important;
+    }
+
+    .user-info > div {
+        display: none !important;
+    }
+
+    .user-info img.avatar-header,
+    .avatar-header {
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    /* --- Painel de Notificações --- */
+    .notif-panel {
+        position: fixed !important;
+        top: calc(var(--topbar-height, 68px) + 6px) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 70vh !important;
+    }
+
+    .notif-item {
+        grid-template-columns: 1fr auto !important;
+        gap: 8px !important;
+    }
+
+    .notif-col-detail {
+        grid-column: 1 / -1;
+    }
+
+    /* --- Hero & Quick Actions --- */
+    .hero {
+        padding: 22px 20px !important;
+        gap: 12px !important;
+    }
+
+    .hero-title {
+        font-size: 24px !important;
+    }
+
+    .quick-actions {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    /* --- Cards de Aula & Resumo --- */
+    .class-card {
+        padding: 14px !important;
+        gap: 12px !important;
+        flex-wrap: wrap;
+    }
+
+    .recipe-summary-card {
+        max-height: none !important;
+        width: 100%;
+    }
+
+    .summary-body {
+        padding: 18px 16px !important;
+    }
+
+    .summary-footer {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* --- Checklists (Insumos e Utensílios) --- */
+    .checklist-head {
+        padding: 18px 16px !important;
+    }
+
+    .ch-title {
+        font-size: 18px !important;
+    }
+
+    .progress-block {
+        padding: 16px 16px 0 !important;
+    }
+
+    .progress-info {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .checklist-items {
+        padding: 14px 16px !important;
+    }
+
+    .check-item {
+        padding: 10px 12px !important;
+        gap: 10px !important;
+    }
+
+    .checklist-footer {
+        padding: 16px !important;
+        gap: 10px !important;
+    }
+
+    /* Corrige o padding horizontal de 60px que estourava os botões */
+    #util-btn-reset,
+    #btn-finish-utensilios,
+    .checklist-footer .btn-ghost,
+    .checklist-footer .btn-confirm {
+        padding: 11px 12px !important;
+        font-size: 13px !important;
+        text-align: center;
+    }
+
+    /* --- Página de Receitas --- */
+    .recipes-list-pane {
+        padding: 18px 16px !important;
+    }
+
+    .scrollable-list {
+        max-height: 360px !important;
+    }
+
+    .recipe-detail-pane {
+        padding: 20px 16px !important;
+    }
+
+    .detail-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .recipe-main-title {
+        font-size: 22px !important;
+        line-height: 1.25;
+        word-break: break-word;
+    }
+
+    .pill-badge {
+        white-space: normal !important;
+        font-size: 11px !important;
+        padding: 5px 12px !important;
+    }
+
+    .recipe-resources-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    /* --- Modais (Insumo Extra, Utensílio Extra e Modo Cozinha) --- */
+    .modal-overlay {
+        padding: 14px !important;
+    }
+
+    .modal {
+        padding: 20px 16px !important;
+        max-width: 100% !important;
+    }
+
+    .modal-kitchen {
+        max-width: 95vw !important;
+        height: 88vh !important;
+        height: 88dvh !important;
+        padding: 16px !important;
+    }
+
+    .modal-kitchen .modal-title {
+        font-size: 20px !important;
+    }
+
+    .kitchen-steps {
+        font-size: 16px !important;
+        margin-left: 20px !important;
+        gap: 14px !important;
+    }
+
+    .kitchen-steps li {
+        padding: 14px 16px !important;
+        border-left-width: 5px !important;
+    }
+
+    /* --- Autenticação (Login / Cadastro / Alterar Senha) --- */
+    body#auth-page {
+        padding: 24px 16px !important;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    body#auth-page .logo img {
+        width: 150px !important;
+    }
+
+    body#auth-page .card {
+        padding: 28px 20px !important;
+        border-radius: 16px !important;
+    }
+
+    body#auth-page .card h1 {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 400px) {
+    .turma-select-group {
+        max-width: 135px;
+    }
+
+    #style-div-quantidade {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr !important;
+    }
+}
