@@ -4150,3 +4150,125 @@ body {
     border: 2px solid #f2911b !important;
     background-color: #fffaf3 !important;
 }
+/* =========================================================
+   RESPONSIVIDADE - TELA DE CALENDÁRIO (SIGEC)
+   ========================================================= */
+@media (max-width: 992px) {
+    /* 1. Barra Superior (Topbar) fixa e sem quebrar */
+    .topbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 60px !important;
+        z-index: 999 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 12px !important;
+        background-color: var(--surface, #ffffff) !important;
+        box-sizing: border-box !important;
+    }
+
+    .topbar-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    /* Botão hambúrguer (☰) */
+    #menu-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        cursor: pointer !important;
+        z-index: 1001 !important;
+    }
+
+    /* Esconde o texto "TURMA / LABORATÓRIO" para caber na tela do celular */
+    .topbar-actions .field-label {
+        display: none !important;
+    }
+
+    .topbar-actions #turma-select {
+        max-width: 150px !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* 2. Sidebar retrátil no mobile */
+    #sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        z-index: 1100 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.3s ease !important;
+    }
+
+    #sidebar.open,
+    #sidebar.active {
+        transform: translateX(0) !important;
+    }
+
+    /* 3. Container principal empurrado para baixo da Topbar */
+    .main-container-calendario {
+        margin-left: 0 !important;
+        margin-top: 0 !important;
+        padding: 76px 12px 24px 12px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 4. Empilha o Calendário e o Painel Lateral de Fichas (1 coluna) */
+    .cal-dashboard-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 16px !important;
+    }
+
+    .cal-calendar-section,
+    .cal-side-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* Ajustes finos para celulares menores (até 480px) */
+@media (max-width: 480px) {
+    .cal-card-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .cal-header-controls {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+
+    .cal-weekdays-grid,
+    .cal-days-grid {
+        gap: 4px !important;
+    }
+
+    .cal-days-grid > * {
+        min-height: 48px !important;
+        padding: 4px !important;
+        font-size: 0.8rem !important;
+    }
+
+    .cal-legend-footer {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+    }
+}
