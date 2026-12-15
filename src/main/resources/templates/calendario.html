@@ -9,7 +9,7 @@
           rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/styles/style.css}">
+    <link rel="stylesheet" th:href="@{/styles/style.css(v=3)}">
 </head>
 
 <body>
@@ -216,8 +216,6 @@
 
 <script th:src="@{/scripts/calendario.js}"></script>
 <script th:src="@{/scripts/notificacao.js}"></script>
-<script th:src="@{/scripts/calendario.js}"></script>
-<script th:src="@{/scripts/notificacao.js}"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -232,7 +230,6 @@
                 sidebar.classList.toggle("active");
             });
 
-            // Fecha a sidebar ao tocar fora dela no mobile
             if (mainContainer) {
                 mainContainer.addEventListener("click", () => {
                     sidebar.classList.remove("open", "active");

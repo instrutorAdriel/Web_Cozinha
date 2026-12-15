@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" th:href="@{/img/Ícone SIGEC.png}">
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/styles/style.css}">
+    <link rel="stylesheet" th:href="@{/styles/style.css(v=3)}">
 </head>
 
 <body id="receitas-page">
@@ -34,7 +34,6 @@
             <a href="#" class="nav-item active"><span class="material-symbols-outlined">menu_book</span><span>Receitas</span></a>
         </nav>
 
-        <!-- Rodapé da Sidebar (Botão de Sair) -->
         <!-- Rodapé da Sidebar (Botão de Sair) -->
         <div class="sidebar-footer">
             <form id="formLogout" th:action="@{/logout}" method="get">
@@ -72,8 +71,6 @@
     <!-- ==========================================================================
          BARRA SUPERIOR DE FERRAMENTAS (TOPBAR)
          ========================================================================== -->
-
-
     <div class="main-container-receita">
 
         <header class="topbar">
@@ -115,61 +112,85 @@
                 </div>
 
             </div>
-    </header>
+        </header>
 
-    <!-- CORPO PRINCIPAL -->
-    <main>
-        <div class="content-receitas">
-            <div class="workspace-area">
+        <!-- CORPO PRINCIPAL -->
+        <main>
+            <div class="content-receitas">
+                <div class="workspace-area">
 
-                <!-- Coluna de Filtros e Listagem -->
-                <aside class="recipes-list-pane">
-                    <div class="status-tabs">
-                        <button class="status-tab-btn active" data-status="todas">Todas</button>
-                        <button class="status-tab-btn" data-status="disponivel">Disponíveis</button>
-                        <button class="status-tab-btn" data-status="datadas">Datadas</button>
-                    </div>
-
-                    <div class="category-filter-section" hidden>
-                        <div class="category-header">
-                            <span class="category-title">CATEGORIA DA RECEITA</span>
-                            <span class="category-count" id="recipeCountLabel">0 receitas</span>
+                    <!-- Coluna de Filtros e Listagem -->
+                    <aside class="recipes-list-pane">
+                        <div class="status-tabs">
+                            <button class="status-tab-btn active" data-status="todas">Todas</button>
+                            <button class="status-tab-btn" data-status="disponivel">Disponíveis</button>
+                            <button class="status-tab-btn" data-status="datadas">Datadas</button>
                         </div>
-                        <div class="category-tags" id="categoryTabs">
-                            <button class="cat-pill active" data-cat="todas">Todas</button>
-                            <button class="cat-pill" data-cat="Doces e Sobremesas">Doces e Sobremesas</button>
-                            <button class="cat-pill" data-cat="Bolos e Tortas">Bolos e Tortas</button>
-                            <button class="cat-pill" data-cat="Carnes">Carnes</button>
-                            <button class="cat-pill" data-cat="Aves">Aves</button>
-                            <button class="cat-pill" data-cat="Peixes e Frutos do Mar">Peixes e Frutos do Mar</button>
-                            <button class="cat-pill" data-cat="Massas">Massas</button>
-                            <button class="cat-pill" data-cat="Saladas, Molhos e Acompanhamentos">Saladas, Molhos e Acompanhamentos</button>
-                            <button class="cat-pill" data-cat="Sopas">Sopas</button>
-                            <button class="cat-pill" data-cat="Prato Único">Prato Único</button>
-                            <button class="cat-pill" data-cat="Lanches">Lanches</button>
-                            <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
 
-
+                        <div class="category-filter-section" hidden>
+                            <div class="category-header">
+                                <span class="category-title">CATEGORIA DA RECEITA</span>
+                                <span class="category-count" id="recipeCountLabel">0 receitas</span>
+                            </div>
+                            <div class="category-tags" id="categoryTabs">
+                                <button class="cat-pill active" data-cat="todas">Todas</button>
+                                <button class="cat-pill" data-cat="Doces e Sobremesas">Doces e Sobremesas</button>
+                                <button class="cat-pill" data-cat="Bolos e Tortas">Bolos e Tortas</button>
+                                <button class="cat-pill" data-cat="Carnes">Carnes</button>
+                                <button class="cat-pill" data-cat="Aves">Aves</button>
+                                <button class="cat-pill" data-cat="Peixes e Frutos do Mar">Peixes e Frutos do Mar</button>
+                                <button class="cat-pill" data-cat="Massas">Massas</button>
+                                <button class="cat-pill" data-cat="Saladas, Molhos e Acompanhamentos">Saladas, Molhos e Acompanhamentos</button>
+                                <button class="cat-pill" data-cat="Sopas">Sopas</button>
+                                <button class="cat-pill" data-cat="Prato Único">Prato Único</button>
+                                <button class="cat-pill" data-cat="Lanches">Lanches</button>
+                                <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="search-input-wrap">
-                        <span class="material-symbols-outlined search-icon">search</span>
-                        <input type="text" id="recipe-search" placeholder="Buscar receita ou ingrediente..." autocomplete="off">
-                    </div>
+                        <div class="search-input-wrap">
+                            <span class="material-symbols-outlined search-icon">search</span>
+                            <input type="text" id="recipe-search" placeholder="Buscar receita ou ingrediente..." autocomplete="off">
+                        </div>
 
-                    <div id="listCol" class="scrollable-list"></div>
-                </aside>
+                        <div id="listCol" class="scrollable-list"></div>
+                    </aside>
 
-                <!-- Detalhe da Receita Selecionada -->
-                <section id="detailCol" class="recipe-detail-pane"></section>
+                    <!-- Detalhe da Receita Selecionada -->
+                    <section id="detailCol" class="recipe-detail-pane"></section>
 
+                </div>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 </div>
-</div>
+
 <script th:src="@{/scripts/scriptReceitas.js}"></script>
 <script th:src="@{/scripts/notificacao.js}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const menuToggle = document.getElementById("menu-toggle");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const isOpen = sidebar.classList.toggle("open");
+                sidebar.classList.toggle("show", isOpen);
+                if (overlay) overlay.classList.toggle("show", isOpen);
+            }, true);
+        }
+
+        if (overlay && sidebar) {
+            overlay.addEventListener("click", () => {
+                sidebar.classList.remove("open", "show", "active");
+                overlay.classList.remove("show");
+            });
+        }
+    });
+</script>
 </body>
 </html>
