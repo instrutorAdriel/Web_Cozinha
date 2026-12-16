@@ -207,8 +207,14 @@
                 <div class="ch-tab-content active" id="tab-principal">
                     <div class="progress-block">
                         <div class="progress-info">
-                            <span class="bold" id="main-progress-text">0 de 0 itens</span>
-                            <span class="muted"><span id="main-progress-pct">0</span>%</span>
+                            <div class="progress-stats">
+                                <span class="bold" id="main-progress-text">0 de 0 itens marcados</span>
+                                <span class="muted">(<span id="main-progress-pct">0</span>%)</span>
+                            </div>
+                            <button type="button" class="btn-marcar-tudo" id="btn-marcar-tudo-insumos" disabled>
+                                <span class="material-symbols-outlined">done_all</span>
+                                <span class="btn-marcar-tudo-label">Marcar tudo</span>
+                            </button>
                         </div>
                         <div class="progress-track">
                             <div id="main-progress-bar" class="progress-fill"></div>
@@ -249,8 +255,14 @@
                 <!-- Barra de Progresso dos Utensílios -->
                 <div class="progress-block">
                     <div class="progress-info">
-                        <span class="bold" id="util-progress-text">0 de 0 itens</span>
-                        <span class="muted"><span id="util-progress-pct">0</span>%</span>
+                        <div class="progress-stats">
+                            <span class="bold" id="util-progress-text">0 de 0 itens marcados</span>
+                            <span class="muted">(<span id="util-progress-pct">0</span>%)</span>
+                        </div>
+                        <button type="button" class="btn-marcar-tudo" id="btn-marcar-tudo-utensilios" disabled>
+                            <span class="material-symbols-outlined">done_all</span>
+                            <span class="btn-marcar-tudo-label">Marcar tudo</span>
+                        </button>
                     </div>
                     <div class="progress-track">
                         <div id="util-progress-bar" class="progress-fill"></div>
@@ -471,8 +483,8 @@
 <div class="overlay" id="overlay"></div>
 
 <!-- Arquivo Script JS Principal (Via Thymeleaf) -->
-<script th:src="@{/scripts/checklistUtensilio.js(v=4)}"></script>
-<script th:src="@{/scripts/scriptHome.js(v=6)}"></script>
+<script th:src="@{/scripts/checklistUtensilio.js(v=5)}"></script>
+<script th:src="@{/scripts/scriptHome.js(v=7)}"></script>
 <script th:src="@{/scripts/notificacao.js(v=4)}"></script>
 
 </body>

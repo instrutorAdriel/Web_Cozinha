@@ -1263,7 +1263,6 @@ if (inputUtilName && listaSugestoesUtil) {
             listaSugestoesUtil.style.display = 'none';
         }
     });
-}
 
 // ===== INTERCEPTADOR GLOBAL DE SESSÃO (FORÇA F5 / LOGIN NO RERUN) =====
 if (!window.__sigecSessionGuard) {
