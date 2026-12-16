@@ -149,13 +149,6 @@ window.ChecklistUtensilioModule = (() => {
         const btnCancelarDevolucao = $('devolucao-cancel');
         const modalDevolucao = $('devolucao-modal');
 
-        if (btnMarcarTudo) {
-            btnMarcarTudo.addEventListener('click', (e) => {
-                e.preventDefault();
-                alternarMarcarTodos();
-            });
-        }
-
         if (btnAddUtil) {
             btnAddUtil.addEventListener('click', () => {
                 limparCamposSolicitacaoExtra();
@@ -403,8 +396,8 @@ window.ChecklistUtensilioModule = (() => {
 
         if (!lista) return;
         const checkboxes = lista.querySelectorAll('input[type="checkbox"]:not(:disabled)');
-        const total = lista.querySelectorAll('input[type="checkbox"]').length;
-        const done = lista.querySelectorAll('input[type="checkbox"]:checked').length;
+        const total = checkboxes.length;
+        const done = lista.querySelectorAll('input[type="checkbox"]:not(:disabled):checked').length;
         const pct = total ? Math.round((done / total) * 100) : 0;
 
         if (elText) elText.textContent = `${done} de ${total} itens marcados`;
