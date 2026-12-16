@@ -801,6 +801,24 @@ function renderChecklistInsumos(insumos, ficha, separados = [], turma = null) {
     }).join('');
 
     aplicarScrollAdaptativo(lista, insumos.length);
+
+    lista.querySelectorAll('.check-item').forEach(cardItem => {
+        cardItem.style.userSelect = 'none';
+        cardItem.style.webkitUserSelect = 'none';
+        cardItem.style.cursor = 'pointer';
+
+        cardItem.querySelectorAll('span').forEach(el => {
+            el.style.userSelect = 'none';
+            el.style.webkitUserSelect = 'none';
+        });
+
+        cardItem.addEventListener('mousedown', (e) => {
+            if (e.detail > 1) {
+                e.preventDefault();
+            }
+        });
+    });
+
     atualizarProgresso(lista, $('main-progress-text'), $('main-progress-pct'), $('main-progress-bar'));
 }
 

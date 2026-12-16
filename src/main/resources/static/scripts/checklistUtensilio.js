@@ -12,16 +12,142 @@ window.ChecklistUtensilioModule = (() => {
     let inicializado = false;
     let requisicaoAtual = 0;
 
+    function obterItensNaoProntosSelecionados() {
+        const idsMarcados = obterSelecionados()
+            .map(cb => Number(cb.dataset.utensilioId))
+            .filter(id => Number.isInteger(id) && id > 0);
+
+        return itensAtuais.filter(item => {
+            if (!idsMarcados.includes(Number(item.idUtensilio))) return false;
+            const estado = (item.estadoAtual || 'PRONTO').toUpperCase();
+            return estado !== 'PRONTO';
+        });
+    }
+
+    function abrirSolicitacaoExtraComItens(itensSelecionados) {
+        const modalUtil = $('util-modal');
+        if (!modalUtil) return;
+
+        if (Array.isArray(itensSelecionados) && itensSelecionados.length > 0) {
+            const nomes = itensSelecionados.map(i => i.nomeUtensilio).filter(Boolean);
+            const detalhes = itensSelecionados.map(i => {
+                const estado = (i.estadoAtual || '').toUpperCase();
+                const obs = i.observacao ? ` — Obs: ${i.observacao}` : '';
+                return `${i.nomeUtensilio} (${estado}${obs})`;
+            });
+
+            if ($('util-name')) {
+                $('util-name').value = nomes.length === 1 ? nomes[0] : nomes.join(', ');
+            }
+            if ($('util-obs')) {
+                $('util-obs').value = `Solicitação extra: ${detalhes.join('; ')}`;
+            }
+            if ($('util-qtd') && !$('util-qtd').value) {
+                $('util-qtd').value = '1';
+            }
+        }
+
+        fecharModalDevolucao();
+        modalUtil.classList.add('show');
+        $('util-name')?.focus();
+    }
+
+    function abrirModalAviso({
+                                 titulo = 'Ação não permitida',
+                                 motivo = '',
+                                 icone = 'lock',
+                                 itensParaExtra = null
+                             } = {}) {
+        let overlay = $('modal-aviso-checklist-utensilio');
+
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.id = 'modal-aviso-checklist-utensilio';
+            overlay.innerHTML = `
+                <div class="modal flight-accent">
+                    <div class="modal-head">
+                        <h3 class="modal-title" id="modal-aviso-util-titulo" style="display: flex; align-items: center; gap: 8px;">
+                            <span class="material-symbols-outlined" id="modal-aviso-util-icone" style="color: #f2911b;">lock</span>
+                            <span></span>
+                        </h3>
+                        <button type="button" class="modal-close" id="modal-aviso-util-fechar" aria-label="Fechar">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div style="padding: 20px 0 8px 0;">
+                        <p id="modal-aviso-util-detalhe" style="margin: 0; font-size: 14px; line-height: 1.55; color: #64748b;"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-ghost" id="modal-aviso-util-extra" style="display: none;">Solicitar Utensílio Extra</button>
+                        <button type="button" class="btn-confirm" id="modal-aviso-util-ok">Entendi</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        const elIcone = overlay.querySelector('#modal-aviso-util-icone');
+        const elTitulo = overlay.querySelector('#modal-aviso-util-titulo span:last-child');
+        const elDetalhe = overlay.querySelector('#modal-aviso-util-detalhe');
+        const btnExtra = overlay.querySelector('#modal-aviso-util-extra');
+        const btnOk = overlay.querySelector('#modal-aviso-util-ok');
+        const btnFechar = overlay.querySelector('#modal-aviso-util-fechar');
+
+        if (elIcone) elIcone.textContent = icone;
+        if (elTitulo) elTitulo.textContent = titulo;
+        if (elDetalhe) elDetalhe.textContent = motivo;
+
+        const fechar = () => {
+            overlay.classList.remove('show');
+            document.removeEventListener('keydown', onEsc);
+        };
+
+        const onEsc = (e) => {
+            if (e.key === 'Escape') fechar();
+        };
+
+        if (btnExtra) {
+            const temItens = Array.isArray(itensParaExtra) && itensParaExtra.length > 0;
+            btnExtra.style.display = temItens ? '' : 'none';
+            btnExtra.onclick = temItens
+                ? () => {
+                    fechar();
+                    abrirSolicitacaoExtraComItens(itensParaExtra);
+                }
+                : null;
+        }
+
+        if (btnOk) btnOk.onclick = fechar;
+        if (btnFechar) btnFechar.onclick = fechar;
+        overlay.onclick = (e) => {
+            if (e.target === overlay) fechar();
+        };
+
+        document.addEventListener('keydown', onEsc);
+        overlay.classList.add('show');
+    }
+
     function init() {
         if (inicializado) return;
         inicializado = true;
 
+        const btnAddUtil = $('btn-add-util');
         const btnRetirar = $('btn-finish-utensilios');
         const btnAbrirDevolucao = $('btn-devolucao-utensilios');
         const btnSalvarDevolucao = $('devolucao-save');
         const btnFecharDevolucao = $('devolucao-close');
         const btnCancelarDevolucao = $('devolucao-cancel');
         const modalDevolucao = $('devolucao-modal');
+
+        if (btnAddUtil) {
+            btnAddUtil.addEventListener('click', () => {
+                const selecionadosNaoProntos = obterItensNaoProntosSelecionados();
+                if (selecionadosNaoProntos.length > 0) {
+                    abrirSolicitacaoExtraComItens(selecionadosNaoProntos);
+                }
+            }, true);
+        }
 
         if (btnRetirar) {
             btnRetirar.addEventListener('click', (e) => {
@@ -105,6 +231,7 @@ window.ChecklistUtensilioModule = (() => {
             itensAtuais = Array.isArray(dados) ? dados : [];
             const itemComCf = itensAtuais.find(i => i.idCursoFicha != null);
             cursoFichaIdAtual = itemComCf ? Number(itemComCf.idCursoFicha) : null;
+            utensilioIdsParaDevolucao = [];
 
             renderizarLista();
         } catch (err) {
@@ -127,6 +254,7 @@ window.ChecklistUtensilioModule = (() => {
         itensAtuais = [];
         utensilioIdsParaDevolucao = [];
 
+        $('btn-solicitar-extra-avaria')?.remove();
         if ($('util-checklist')) $('util-checklist').innerHTML = '';
         if ($('util-recipe-name')) $('util-recipe-name').textContent = 'Nenhuma Aula disponível';
         if ($('util-turma-badge')) $('util-turma-badge').textContent = 'N/D';
@@ -161,6 +289,7 @@ window.ChecklistUtensilioModule = (() => {
         lista.innerHTML = itensAtuais.map(item => {
             const estado = (item.estadoAtual || 'PRONTO').toUpperCase();
             const emUso = Boolean(item.emUso);
+            const bloqueadoPorEstado = estado !== 'PRONTO';
             const classeItem = estado === 'DANIFICADO'
                 ? 'estoque-falta'
                 : (estado === 'EM_MANUTENCAO' ? 'estoque-baixo' : '');
@@ -169,23 +298,60 @@ window.ChecklistUtensilioModule = (() => {
                 : '';
 
             return `
-                <label class="check-item ${classeItem}" ${obsAttr}>
+                <label class="check-item ${classeItem}"
+                       data-utensilio-id="${item.idUtensilio ?? ''}"
+                       data-bloqueado="${bloqueadoPorEstado}"
+                       ${obsAttr}
+                       style="user-select: none; -webkit-user-select: none; ${bloqueadoPorEstado ? 'opacity: 0.75; cursor: pointer;' : 'cursor: pointer;'}">
                     <input type="checkbox"
                            data-utensilio-id="${item.idUtensilio ?? ''}"
                            data-estado="${estado}"
-                           data-em-uso="${emUso}">
+                           data-em-uso="${emUso}"
+                           ${bloqueadoPorEstado ? 'disabled' : ''}>
                     <span class="check-box"><span class="material-symbols-outlined">check</span></span>
-                    <span class="check-label">${item.nomeUtensilio}</span>
+                    <span class="check-label" style="user-select: none; -webkit-user-select: none;">${item.nomeUtensilio}</span>
                     ${montarTagStatus(item)}
-                    <span class="check-qty">${item.quantidade} un</span>
+                    <span class="check-qty" style="user-select: none; -webkit-user-select: none;">${item.quantidade} un</span>
                 </label>
             `;
         }).join('');
 
+        lista.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+
         lista.classList.toggle('is-scrollable', itensAtuais.length > LIMITE_SCROLL);
 
-        lista.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        lista.querySelectorAll('.check-item').forEach(cardItem => {
+            cardItem.addEventListener('mousedown', (e) => {
+                if (e.detail > 1) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        lista.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => {
             cb.addEventListener('change', atualizarProgresso);
+        });
+
+        lista.querySelectorAll('.check-item[data-bloqueado="true"]').forEach(cardItem => {
+            cardItem.addEventListener('click', (e) => {
+                e.preventDefault();
+                const idUtensilio = Number(cardItem.dataset.utensilioId);
+                const item = itensAtuais.find(i => Number(i.idUtensilio) === idUtensilio);
+                if (!item) return;
+
+                const estado = (item.estadoAtual || '').toUpperCase();
+                const rotuloEstado = estado === 'DANIFICADO' ? 'Danificado' : 'Em Manutenção';
+                const obsTexto = item.observacao ? ` Observação registrada: ${item.observacao}` : '';
+
+                abrirModalAviso({
+                    titulo: `Utensílio ${rotuloEstado}`,
+                    motivo: `O item "${item.nomeUtensilio}" está com status ${rotuloEstado} e não pode ser selecionado para retirada.${obsTexto}`,
+                    icone: 'build',
+                    itensParaExtra: [item]
+                });
+            });
         });
 
         atualizarProgresso();
@@ -198,8 +364,9 @@ window.ChecklistUtensilioModule = (() => {
         const elBar = $('util-progress-bar');
 
         if (!lista) return;
-        const total = lista.querySelectorAll('input[type="checkbox"]').length;
-        const done = lista.querySelectorAll('input[type="checkbox"]:checked').length;
+        const checkboxes = lista.querySelectorAll('input[type="checkbox"]:not(:disabled)');
+        const total = checkboxes.length;
+        const done = lista.querySelectorAll('input[type="checkbox"]:not(:disabled):checked').length;
         const pct = total ? Math.round((done / total) * 100) : 0;
 
         if (elText) elText.textContent = `${done} de ${total} itens marcados`;
@@ -208,28 +375,46 @@ window.ChecklistUtensilioModule = (() => {
     }
 
     function obterSelecionados() {
-        return Array.from(document.querySelectorAll('#util-checklist input[type="checkbox"]:checked'));
+        return Array.from(document.querySelectorAll('#util-checklist input[type="checkbox"]:not(:disabled):checked'));
     }
 
     async function confirmarRetirada() {
         const marcados = obterSelecionados();
         if (marcados.length === 0) {
-            alert('Selecione pelo menos um utensílio para confirmar a retirada.');
+            abrirModalAviso({
+                titulo: 'Nenhum item selecionado',
+                motivo: 'Selecione pelo menos um utensílio para confirmar a retirada.',
+                icone: 'info'
+            });
             return;
         }
 
         if (!cursoFichaIdAtual) {
-            alert('Não foi possível identificar o vínculo curso_ficha para esta turma e receita.');
+            abrirModalAviso({
+                titulo: 'Vínculo não identificado',
+                motivo: 'Não foi possível identificar o vínculo curso_ficha para esta turma e receita.',
+                icone: 'lock'
+            });
             return;
         }
 
-        if (marcados.some(cb => cb.dataset.estado !== 'PRONTO')) {
-            alert('Há utensílios selecionados que não estão com status PRONTO.');
+        const itensNaoProntos = obterItensNaoProntosSelecionados();
+        if (itensNaoProntos.length > 0) {
+            abrirModalAviso({
+                titulo: 'Retirada não permitida',
+                motivo: 'Há utensílios selecionados que não estão com status PRONTO.',
+                icone: 'lock',
+                itensParaExtra: itensNaoProntos
+            });
             return;
         }
 
         if (marcados.some(cb => cb.dataset.emUso === 'true')) {
-            alert('Um ou mais utensílios selecionados já estão Em Uso.');
+            abrirModalAviso({
+                titulo: 'Utensílio já em uso',
+                motivo: 'Um ou mais utensílios selecionados já estão Em Uso.',
+                icone: 'lock'
+            });
             return;
         }
 
@@ -238,7 +423,11 @@ window.ChecklistUtensilioModule = (() => {
             .filter(id => Number.isInteger(id) && id > 0);
 
         if (utensilioIds.length === 0) {
-            alert('Não foi possível identificar os utensílios selecionados.');
+            abrirModalAviso({
+                titulo: 'Seleção inválida',
+                motivo: 'Não foi possível identificar os utensílios selecionados.',
+                icone: 'lock'
+            });
             return;
         }
 
@@ -269,7 +458,11 @@ window.ChecklistUtensilioModule = (() => {
             );
         } catch (err) {
             console.error('[ChecklistUtensilio] Erro na retirada:', err);
-            alert(err.message || 'Erro ao registrar retirada no banco de dados.');
+            abrirModalAviso({
+                titulo: 'Operação não concluída',
+                motivo: err.message || 'Erro ao registrar retirada no banco de dados.',
+                icone: 'lock'
+            });
         } finally {
             if (btn) {
                 btn.textContent = 'Confirmar Utensílios';
@@ -281,7 +474,11 @@ window.ChecklistUtensilioModule = (() => {
     function abrirModalDevolucao() {
         const marcados = obterSelecionados();
         if (marcados.length === 0) {
-            alert('Selecione pelo menos um utensílio para registrar a devolução.');
+            abrirModalAviso({
+                titulo: 'Nenhum item selecionado',
+                motivo: 'Selecione pelo menos um utensílio para registrar a devolução.',
+                icone: 'info'
+            });
             return;
         }
 
@@ -289,7 +486,11 @@ window.ChecklistUtensilioModule = (() => {
             cb => cb.dataset.emUso !== 'true' && cb.dataset.estado === 'PRONTO'
         );
         if (invalido) {
-            alert('Só é possível devolver utensílios que estão Em Uso ou pendentes de manutenção/avaria.');
+            abrirModalAviso({
+                titulo: 'Devolução não permitida',
+                motivo: 'Só é possível devolver utensílios que estão Em Uso ou pendentes de manutenção/avaria.',
+                icone: 'lock'
+            });
             return;
         }
 
@@ -298,7 +499,11 @@ window.ChecklistUtensilioModule = (() => {
             .filter(id => Number.isInteger(id) && id > 0);
 
         if (utensilioIdsParaDevolucao.length === 0) {
-            alert('Não foi possível identificar os utensílios selecionados para devolução.');
+            abrirModalAviso({
+                titulo: 'Seleção inválida',
+                motivo: 'Não foi possível identificar os utensílios selecionados para devolução.',
+                icone: 'lock'
+            });
             return;
         }
 
@@ -321,7 +526,11 @@ window.ChecklistUtensilioModule = (() => {
         if (utensilioIdsParaDevolucao.length === 0) return;
 
         if (!cursoFichaIdAtual) {
-            alert('Não foi possível identificar o vínculo curso_ficha para esta turma e receita.');
+            abrirModalAviso({
+                titulo: 'Vínculo não identificado',
+                motivo: 'Não foi possível identificar o vínculo curso_ficha para esta turma e receita.',
+                icone: 'lock'
+            });
             return;
         }
 
@@ -360,7 +569,11 @@ window.ChecklistUtensilioModule = (() => {
             );
         } catch (err) {
             console.error('[ChecklistUtensilio] Erro na devolução:', err);
-            alert(err.message || 'Erro ao registrar devolução no banco de dados.');
+            abrirModalAviso({
+                titulo: 'Operação não concluída',
+                motivo: err.message || 'Erro ao registrar devolução no banco de dados.',
+                icone: 'lock'
+            });
         } finally {
             if (btn) {
                 btn.textContent = 'Confirmar Devolução';
