@@ -12,6 +12,12 @@ window.ChecklistUtensilioModule = (() => {
     let inicializado = false;
     let requisicaoAtual = 0;
 
+    function limparCamposSolicitacaoExtra() {
+        if ($('util-name')) $('util-name').value = '';
+        if ($('util-qtd')) $('util-qtd').value = '';
+        if ($('util-obs')) $('util-obs').value = '';
+    }
+
     function obterItensNaoProntosSelecionados() {
         const idsMarcados = obterSelecionados()
             .map(cb => Number(cb.dataset.utensilioId))
@@ -28,6 +34,8 @@ window.ChecklistUtensilioModule = (() => {
         const modalUtil = $('util-modal');
         if (!modalUtil) return;
 
+        limparCamposSolicitacaoExtra();
+
         if (Array.isArray(itensSelecionados) && itensSelecionados.length > 0) {
             const nomes = itensSelecionados.map(i => i.nomeUtensilio).filter(Boolean);
             const detalhes = itensSelecionados.map(i => {
@@ -42,7 +50,7 @@ window.ChecklistUtensilioModule = (() => {
             if ($('util-obs')) {
                 $('util-obs').value = `Solicitação extra: ${detalhes.join('; ')}`;
             }
-            if ($('util-qtd') && !$('util-qtd').value) {
+            if ($('util-qtd')) {
                 $('util-qtd').value = '1';
             }
         }
@@ -133,6 +141,7 @@ window.ChecklistUtensilioModule = (() => {
         inicializado = true;
 
         const btnAddUtil = $('btn-add-util');
+        const btnMarcarTudo = $('btn-marcar-tudo-utensilios');
         const btnRetirar = $('btn-finish-utensilios');
         const btnAbrirDevolucao = $('btn-devolucao-utensilios');
         const btnSalvarDevolucao = $('devolucao-save');
@@ -142,11 +151,15 @@ window.ChecklistUtensilioModule = (() => {
 
         if (btnAddUtil) {
             btnAddUtil.addEventListener('click', () => {
-                const selecionadosNaoProntos = obterItensNaoProntosSelecionados();
-                if (selecionadosNaoProntos.length > 0) {
-                    abrirSolicitacaoExtraComItens(selecionadosNaoProntos);
-                }
+                limparCamposSolicitacaoExtra();
             }, true);
+        }
+
+        if (btnMarcarTudo) {
+            btnMarcarTudo.addEventListener('click', (e) => {
+                e.preventDefault();
+                alternarMarcarTodos();
+            });
         }
 
         if (btnRetirar) {
@@ -178,6 +191,23 @@ window.ChecklistUtensilioModule = (() => {
                 if (e.target === modalDevolucao) fecharModalDevolucao();
             });
         }
+    }
+
+    function alternarMarcarTodos() {
+        const lista = $('util-checklist');
+        if (!lista) return;
+
+        const habilitados = Array.from(
+            lista.querySelectorAll('input[type="checkbox"]:not(:disabled)')
+        );
+        if (habilitados.length === 0) return;
+
+        const todosMarcados = habilitados.every(cb => cb.checked);
+        habilitados.forEach(cb => {
+            cb.checked = !todosMarcados;
+        });
+
+        atualizarProgresso();
     }
 
     function resolverIdTurma(turma = null) {
@@ -362,6 +392,7 @@ window.ChecklistUtensilioModule = (() => {
         const elText = $('util-progress-text');
         const elPct = $('util-progress-pct');
         const elBar = $('util-progress-bar');
+        const btnMarcarTudo = $('btn-marcar-tudo-utensilios');
 
         if (!lista) return;
         const checkboxes = lista.querySelectorAll('input[type="checkbox"]:not(:disabled)');
@@ -372,6 +403,22 @@ window.ChecklistUtensilioModule = (() => {
         if (elText) elText.textContent = `${done} de ${total} itens marcados`;
         if (elPct) elPct.textContent = pct;
         if (elBar) elBar.style.width = `${pct}%`;
+
+        if (btnMarcarTudo) {
+            const label = btnMarcarTudo.querySelector('.btn-marcar-tudo-label');
+            const habilitados = Array.from(
+                lista.querySelectorAll('input[type="checkbox"]:not(:disabled)')
+            );
+
+            if (habilitados.length === 0) {
+                btnMarcarTudo.disabled = true;
+                if (label) label.textContent = 'Marcar tudo';
+            } else {
+                btnMarcarTudo.disabled = false;
+                const todosMarcados = habilitados.every(cb => cb.checked);
+                if (label) label.textContent = todosMarcados ? 'Desmarcar tudo' : 'Marcar tudo';
+            }
+        }
     }
 
     function obterSelecionados() {

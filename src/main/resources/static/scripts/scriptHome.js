@@ -43,6 +43,27 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    // Botão Marcar / Desmarcar todos os insumos
+    const btnMarcarTudoInsumos = $('btn-marcar-tudo-insumos');
+    if (btnMarcarTudoInsumos) {
+        btnMarcarTudoInsumos.addEventListener('click', () => {
+            const lista = $('checklist-main');
+            if (!lista) return;
+
+            const habilitados = Array.from(
+                lista.querySelectorAll('input[type="checkbox"]:not(:disabled)')
+            );
+            if (habilitados.length === 0) return;
+
+            const todosMarcados = habilitados.every(cb => cb.checked);
+            habilitados.forEach(cb => {
+                cb.checked = !todosMarcados;
+            });
+
+            lista.dispatchEvent(new Event('change'));
+        });
+    }
+
     // ========================================================
     // LÓGICA DE ABERTURA E FECHAMENTO DOS MODAIS
     // ========================================================
@@ -594,12 +615,7 @@ function limparDetalhesDaTela() {
     if ($('recipe-name')) $('recipe-name').textContent = 'Nenhuma receita diponivel';
     if ($('turma-badge')) $('turma-badge').textContent = 'N/D';
 
-    atualizarProgresso(
-        $('checklist-main'),
-        $('main-progress-text'),
-        $('main-progress-pct'),
-        $('main-progress-bar')
-    );
+    atualizarProgressoInsumos();
 
     window.ChecklistUtensilioModule?.limpar();
 
@@ -619,6 +635,15 @@ function atualizarEstadoBotoesChecklist(habilitado) {
             botao.disabled = !habilitado;
         }
     });
+
+    if (!habilitado) {
+        const btnMarcarInsumos = $('btn-marcar-tudo-insumos');
+        if (btnMarcarInsumos) {
+            btnMarcarInsumos.disabled = true;
+            const label = btnMarcarInsumos.querySelector('.btn-marcar-tudo-label');
+            if (label) label.textContent = 'Marcar tudo';
+        }
+    }
 }
 
 // ===== 2. RENDERIZAÇÃO DOS CARDS =====
@@ -819,24 +844,44 @@ function renderChecklistInsumos(insumos, ficha, separados = [], turma = null) {
         });
     });
 
-    atualizarProgresso(lista, $('main-progress-text'), $('main-progress-pct'), $('main-progress-bar'));
+    lista.removeEventListener('change', atualizarProgressoInsumos);
+    lista.addEventListener('change', atualizarProgressoInsumos);
+    atualizarProgressoInsumos();
 }
 
-function atualizarProgresso(lista, elText, elPct, elBar) {
-    if (!lista) return;
-    const update = () => {
-        const checkboxes = lista.querySelectorAll('input[type="checkbox"]');
-        const total = checkboxes.length;
-        const done = lista.querySelectorAll('input[type="checkbox"]:checked').length;
-        const pct = total ? Math.round((done / total) * 100) : 0;
+function atualizarProgressoInsumos() {
+    const lista = $('checklist-main');
+    const elText = $('main-progress-text');
+    const elPct = $('main-progress-pct');
+    const elBar = $('main-progress-bar');
+    const btnMarcarTudo = $('btn-marcar-tudo-insumos');
 
-        if (elText) elText.textContent = `${done} de ${total} itens marcados`;
-        if (elPct) elPct.textContent = pct;
-        if (elBar) elBar.style.width = pct + '%';
-    };
-    lista.removeEventListener('change', update);
-    lista.addEventListener('change', update);
-    update();
+    if (!lista) return;
+
+    const checkboxes = lista.querySelectorAll('input[type="checkbox"]');
+    const total = checkboxes.length;
+    const done = lista.querySelectorAll('input[type="checkbox"]:checked').length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    if (elText) elText.textContent = `${done} de ${total} itens marcados`;
+    if (elPct) elPct.textContent = pct;
+    if (elBar) elBar.style.width = pct + '%';
+
+    if (btnMarcarTudo) {
+        const label = btnMarcarTudo.querySelector('.btn-marcar-tudo-label');
+        const habilitados = Array.from(
+            lista.querySelectorAll('input[type="checkbox"]:not(:disabled)')
+        );
+
+        if (habilitados.length === 0) {
+            btnMarcarTudo.disabled = true;
+            if (label) label.textContent = 'Marcar tudo';
+        } else {
+            btnMarcarTudo.disabled = false;
+            const todosMarcados = habilitados.every(cb => cb.checked);
+            if (label) label.textContent = todosMarcados ? 'Desmarcar tudo' : 'Marcar tudo';
+        }
+    }
 }
 
 function aplicarScrollAdaptativo(container, qtd) {
@@ -1218,34 +1263,34 @@ if (inputUtilName && listaSugestoesUtil) {
             listaSugestoesUtil.style.display = 'none';
         }
     });
+}
 
-    // ===== INTERCEPTADOR GLOBAL DE SESSÃO (FORÇA F5 / LOGIN NO RERUN) =====
-    if (!window.__sigecSessionGuard) {
-        window.__sigecSessionGuard = true;
+// ===== INTERCEPTADOR GLOBAL DE SESSÃO (FORÇA F5 / LOGIN NO RERUN) =====
+if (!window.__sigecSessionGuard) {
+    window.__sigecSessionGuard = true;
 
-        const fetchOriginal = window.fetch;
-        window.fetch = async (...args) => {
-            const response = await fetchOriginal(...args);
-            if (response.status === 401) {
-                // Força o reload (F5) -> o AutenticacaoInterceptor barra e manda pro "/"
-                window.location.reload();
-            }
-            return response;
-        };
+    const fetchOriginal = window.fetch;
+    window.fetch = async (...args) => {
+        const response = await fetchOriginal(...args);
+        if (response.status === 401) {
+            // Força o reload (F5) -> o AutenticacaoInterceptor barra e manda pro "/"
+            window.location.reload();
+        }
+        return response;
+    };
 
-        // Força F5 se o usuário apertar "Voltar" no navegador e pegar tela em cache
-        window.addEventListener("pageshow", (event) => {
-            if (event.persisted) {
-                window.location.reload();
-            }
-        });
+    // Força F5 se o usuário apertar "Voltar" no navegador e pegar tela em cache
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
 
-        // Assim que você der Rerun no IntelliJ e voltar pra aba do navegador,
-        // ele já checa se a sessão morreu e força o F5 sozinho (sem precisar clicar em nada)
-        document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "visible") {
-                fetch("/api/notificacoes").catch(() => {});
-            }
-        });
-    }
+    // Assim que você der Rerun no IntelliJ e voltar pra aba do navegador,
+    // ele já checa se a sessão morreu e força o F5 sozinho (sem precisar clicar em nada)
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            fetch("/api/notificacoes").catch(() => {});
+        }
+    });
 }
