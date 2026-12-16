@@ -494,7 +494,7 @@ window.ChecklistUtensilioModule = (() => {
         try {
             const res = await fetch('/api/checklist-utensilios/retirada', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     idCursoFicha: cursoFichaIdAtual,
                     utensilioIds
@@ -507,8 +507,8 @@ window.ChecklistUtensilioModule = (() => {
             }
 
             await carregar(
-                { id: fichaIdAtual, nomeFicha: nomeFichaAtual },
-                { id: turmaIdAtual, nomeTurma: nomeTurmaAtual }
+                {id: fichaIdAtual, nomeFicha: nomeFichaAtual},
+                {id: turmaIdAtual, nomeTurma: nomeTurmaAtual}
             );
         } catch (err) {
             console.error('[ChecklistUtensilio] Erro na retirada:', err);
@@ -600,7 +600,7 @@ window.ChecklistUtensilioModule = (() => {
         try {
             const res = await fetch('/api/checklist-utensilios/devolucao', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     idCursoFicha: cursoFichaIdAtual,
                     utensilioIds: utensilioIdsParaDevolucao,
@@ -618,8 +618,8 @@ window.ChecklistUtensilioModule = (() => {
             utensilioIdsParaDevolucao = [];
 
             await carregar(
-                { id: fichaIdAtual, nomeFicha: nomeFichaAtual },
-                { id: turmaIdAtual, nomeTurma: nomeTurmaAtual }
+                {id: fichaIdAtual, nomeFicha: nomeFichaAtual},
+                {id: turmaIdAtual, nomeTurma: nomeTurmaAtual}
             );
         } catch (err) {
             console.error('[ChecklistUtensilio] Erro na devolução:', err);
@@ -638,5 +638,5 @@ window.ChecklistUtensilioModule = (() => {
 
     document.addEventListener('DOMContentLoaded', init);
 
-    return { carregar, limpar };
+    return {carregar, limpar};
 })();
