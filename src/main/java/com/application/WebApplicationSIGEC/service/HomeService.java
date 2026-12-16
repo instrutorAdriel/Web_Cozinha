@@ -29,6 +29,7 @@ public class HomeService {
     private final UsuarioRepository usuarioRepository;
     private final TurmaRepository turmaRepository;
     private final CursoFichaRepository cursoFichaRepository;
+    private final UtensilioFichaRepository utensilioFichaRepository;
 
     public HomeService(AgendamentoRepository agendamentoRepository,
                        InsumoRepository insumoRepository,
@@ -40,7 +41,9 @@ public class HomeService {
                        SolicitacaoInsumoRepository solicitacaoInsumoRepository,
                        SolicitacaoUtensilioRepository solicitacaoUtensilioRepository,
                        UsuarioRepository usuarioRepository,
-                       TurmaRepository turmaRepository, CursoFichaRepository cursoFichaRepository) {
+                       TurmaRepository turmaRepository,
+                       CursoFichaRepository cursoFichaRepository,
+                       UtensilioFichaRepository utensilioFichaRepository) {
         this.agendamentoRepository = agendamentoRepository;
         this.insumoRepository = insumoRepository;
         this.insumoFichaRepository = insumoFichaRepository;
@@ -53,6 +56,7 @@ public class HomeService {
         this.usuarioRepository = usuarioRepository;
         this.turmaRepository = turmaRepository;
         this.cursoFichaRepository = cursoFichaRepository;
+        this.utensilioFichaRepository = utensilioFichaRepository;
     }
 
     // ==========================================
@@ -78,12 +82,14 @@ public class HomeService {
         Map<String, Object> detalhes = new HashMap<>();
 
         List<?> insumos = montarInsumosDaFicha(fichaId);
-        List<ChecklistUtensilio> utensilios = checklistUtensilioRepository.findByFichaIdAndSituacao(fichaId, "A");
+        List<UtensilioFicha> utensilios = utensilioFichaRepository.findByFichaId(fichaId);
         List<Long> insumosSeparados = Collections.emptyList();
+
         if (idTurma != null) {
             Turma turma = turmaRepository.findById(idTurma).orElse(null);
             if (turma != null && turma.getCurso() != null) {
-                insumosSeparados = insumoFichaRepository.buscarIdsSeparadosHoje(fichaId, turma.getCurso().getId());
+                Long cursoId = turma.getCurso().getId();
+                insumosSeparados = insumoFichaRepository.buscarIdsSeparadosHoje(fichaId, cursoId);
             }
         }
 
@@ -213,6 +219,7 @@ public class HomeService {
         movimentacaoEstoqueRepository.save(mov);
     }
 
+    // Mantidos provisoriamente para compatibilidade com HomeController
     @Transactional
     public void confirmarSaidaUtensilios(List<Long> checklistIds) {
         if (checklistIds == null || checklistIds.isEmpty()) {
@@ -220,7 +227,7 @@ public class HomeService {
         }
         for (Long id : checklistIds) {
             ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (ID: " + id + ")."));
+                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (id_checklist_utensilio: " + id + ")."));
 
             String nome = (checklist.getUtensilio() != null)
                     ? checklist.getUtensilio().getNomeUtensilio()
@@ -238,7 +245,7 @@ public class HomeService {
             checklist.setDataHoraSaida(LocalDateTime.now());
             checklist.setDataHoraEntrada(null);
             checklist.setObservacao("Retirado para aula");
-            checklistUtensilioRepository.save(checklist);
+            checklistUtensilioRepository.saveAndFlush(checklist);
         }
     }
 
@@ -260,25 +267,39 @@ public class HomeService {
                 ? observacao.trim()
                 : "Devolvido.";
 
+        if (obsFinal.length() > 255) {
+            obsFinal = obsFinal.substring(0, 255);
+        }
+
         for (Long id : checklistIds) {
             ChecklistUtensilio checklist = checklistUtensilioRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (ID: " + id + ")."));
+                    .orElseThrow(() -> new IllegalArgumentException("Item do checklist não encontrado (id_checklist_utensilio: " + id + ")."));
 
             String nome = (checklist.getUtensilio() != null)
                     ? checklist.getUtensilio().getNomeUtensilio()
                     : "Utensílio #" + id;
 
             boolean emUso = checklist.getDataHoraSaida() != null && checklist.getDataHoraEntrada() == null;
+            boolean pendenteManutencao = !"PRONTO".equalsIgnoreCase(checklist.getEstadoAtual());
 
-            if (!emUso) {
-                throw new IllegalArgumentException("O utensílio '" + nome + "' não está em uso e não pode ser devolvido.");
+            if (!emUso && !pendenteManutencao) {
+                throw new IllegalArgumentException("O utensílio '" + nome + "' não está em uso nem pendente de manutenção.");
             }
 
             checklist.setEstadoAnterior(checklist.getEstadoAtual());
             checklist.setEstadoAtual(estadoNormalizado);
             checklist.setObservacao(obsFinal);
             checklist.setDataHoraEntrada(LocalDateTime.now());
-            checklistUtensilioRepository.save(checklist);
+            checklistUtensilioRepository.saveAndFlush(checklist);
+
+            if (checklist.getUtensilio() != null && checklist.getUtensilio().getId() != null) {
+                String obsUtensilio = null;
+                if (!"PRONTO".equals(estadoNormalizado)) {
+                    String texto = "[" + estadoNormalizado + "] " + obsFinal;
+                    obsUtensilio = texto.length() > 255 ? texto.substring(0, 255) : texto;
+                }
+                utensilioRepository.atualizarObservacao(checklist.getUtensilio().getId(), obsUtensilio);
+            }
         }
     }
 

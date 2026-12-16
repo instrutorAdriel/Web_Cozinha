@@ -60,12 +60,38 @@ public interface CursoFichaRepository extends JpaRepository<CursoFicha, Long> {
     List<Long> buscarIdsFichasComInsumosSeparadosPorTurma(@Param("idTurma") Long idTurma);
 
     @Query(value = """
-        SELECT COUNT(cu.id_checklist_utensilio)
+        SELECT COUNT(*)
         FROM checklist_utensilio cu
-        WHERE cu.id_ficha = :idFicha
-          AND cu.situacao = 'A'
-          AND cu.data_hora_saida IS NOT NULL
+        INNER JOIN (
+            SELECT id_utensilio, MAX(id_checklist_utensilio) AS max_id
+            FROM checklist_utensilio
+            WHERE id_ficha = :idFicha
+              AND situacao = 'A'
+            GROUP BY id_utensilio
+        ) ult ON ult.max_id = cu.id_checklist_utensilio
+        WHERE cu.data_hora_saida IS NOT NULL
           AND cu.data_hora_entrada IS NULL
     """, nativeQuery = true)
     long contarUtensiliosEmUsoPorFicha(@Param("idFicha") Long idFicha);
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM checklist_utensilio cu
+        INNER JOIN (
+            SELECT cu2.id_curso_ficha, cu2.id_utensilio, MAX(cu2.id_checklist_utensilio) AS max_id
+            FROM checklist_utensilio cu2
+            INNER JOIN curso_ficha cf ON cf.id_curso_ficha = cu2.id_curso_ficha
+            INNER JOIN turma t ON t.id_curso = cf.id_curso
+            WHERE t.id_turma = :idTurma
+              AND cf.id_ficha = :idFicha
+              AND cu2.situacao = 'A'
+            GROUP BY cu2.id_curso_ficha, cu2.id_utensilio
+        ) ult ON ult.max_id = cu.id_checklist_utensilio
+        WHERE cu.data_hora_saida IS NOT NULL
+          AND cu.data_hora_entrada IS NULL
+    """, nativeQuery = true)
+    long contarUtensiliosEmUsoPorTurmaEFicha(
+            @Param("idTurma") Long idTurma,
+            @Param("idFicha") Long idFicha
+    );
 }

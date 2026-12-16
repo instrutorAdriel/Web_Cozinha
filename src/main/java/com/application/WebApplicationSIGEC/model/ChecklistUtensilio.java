@@ -15,17 +15,15 @@ public class ChecklistUtensilio {
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_ficha")
-    private Ficha ficha;
+    @JoinColumn(name = "id_curso_ficha", nullable = false)
+    private CursoFicha cursoFicha;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_utensilio")
+    @JoinColumn(name = "id_utensilio", nullable = false)
     private Utensilio utensilio;
 
     @Column(name = "data_hora_entrada")
     private LocalDateTime dataHoraEntrada;
-
-
 
     @Column(name = "estado_anterior", columnDefinition = "ENUM('PRONTO','EM_MANUTENCAO','DANIFICADO')")
     private String estadoAnterior = "PRONTO";
@@ -44,12 +42,11 @@ public class ChecklistUtensilio {
 
     public ChecklistUtensilio() {}
 
-    // --- Getters e Setters ---
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public Ficha getFicha() { return ficha; }
-    public void setFicha(Ficha ficha) { this.ficha = ficha; }
+    public CursoFicha getCursoFicha() { return cursoFicha; }
+    public void setCursoFicha(CursoFicha cursoFicha) { this.cursoFicha = cursoFicha; }
 
     public Utensilio getUtensilio() { return utensilio; }
     public void setUtensilio(Utensilio utensilio) { this.utensilio = utensilio; }

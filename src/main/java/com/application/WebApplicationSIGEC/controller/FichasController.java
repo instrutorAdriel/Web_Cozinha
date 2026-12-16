@@ -106,9 +106,13 @@ public class FichasController {
     public ResponseEntity<String> desalocarFicha(
             @RequestParam("id") Long id,
             HttpSession session) {
-
-
-        fichasService.desalocarFicha(id);
-        return ResponseEntity.ok("Ficha removida do agendamento!");
+        try {
+            fichasService.desalocarFicha(id);
+            return ResponseEntity.ok("Ficha removida do agendamento!");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Erro ao desalocar ficha: " + e.getMessage());
+        }
     }
 }
