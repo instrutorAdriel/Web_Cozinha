@@ -1770,6 +1770,16 @@ main,
         transition: none
     }
 }
+
+/* Selecionar apenas o check, sem selecionar o texto dos itens (insumos e utensílios) */
+#checklist-main .check-item,
+#checklist-main .check-item *,
+#util-checklist .check-item,
+#util-checklist .check-item * {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 /* ===== MODAL CALENDÁRIO ===== */
 .cal-modal {
     display: none;

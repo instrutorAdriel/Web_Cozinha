@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             fetch('/api/fichas/solicitar-insumo-extra', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     nomeInsumo: nomeInsumo,
                     quantidade: quantidade,
@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             fetch('/api/fichas/solicitar-utensilio-extra', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     nomeUtensilio: nomeUtensilio,
                     quantidade: quantidade,
@@ -353,9 +353,9 @@ async function carregarAgendamentosDaTurma(turmaId) {
         return;
     }
 
-    const { inicio, fim } = obterPeriodoSemana();
+    const {inicio, fim} = obterPeriodoSemana();
     const paramsHoje = new URLSearchParams();
-    const paramsSemana = new URLSearchParams({ inicio, fim });
+    const paramsSemana = new URLSearchParams({inicio, fim});
 
     if (turmaId !== 'todas') {
         paramsHoje.append('idTurma', turmaId);
@@ -523,7 +523,7 @@ function renderizarSemana(agendamentos, container) {
         'Sexta-feira'
     ];
 
-    const { segunda } = obterPeriodoSemana();
+    const {segunda} = obterPeriodoSemana();
     const dataAtual = obterDataHoje();
 
     dias.forEach((nomeDia, indice) => {
@@ -723,7 +723,7 @@ function selecionarAula(fichaId, agendamentoSelecionado = null) {
         .then(detalhes => {
             if (requisicaoAtual !== requisicaoDetalhesAtual) return;
 
-            if (!fichaAtual || chaveAgendamento({ ficha: fichaAtual, data: agendamento.data }) !== chave) {
+            if (!fichaAtual || chaveAgendamento({ficha: fichaAtual, data: agendamento.data}) !== chave) {
                 return;
             }
 
@@ -827,6 +827,23 @@ function renderChecklistInsumos(insumos, ficha, separados = [], turma = null) {
 
     aplicarScrollAdaptativo(lista, insumos.length);
 
+    lista.querySelectorAll('.check-item').forEach(cardItem => {
+        cardItem.style.userSelect = 'none';
+        cardItem.style.webkitUserSelect = 'none';
+        cardItem.style.cursor = 'pointer';
+
+        cardItem.querySelectorAll('span').forEach(el => {
+            el.style.userSelect = 'none';
+            el.style.webkitUserSelect = 'none';
+        });
+
+        cardItem.addEventListener('mousedown', (e) => {
+            if (e.detail > 1) {
+                e.preventDefault();
+            }
+        });
+    });
+
     lista.removeEventListener('change', atualizarProgressoInsumos);
     lista.addEventListener('change', atualizarProgressoInsumos);
     atualizarProgressoInsumos();
@@ -909,7 +926,7 @@ if (btnFinishInsumos) {
 
         fetch('/api/fichas/confirmar-separacao', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 insumosMarcados: insumoIds,
                 idTurma: idTurma,
@@ -1094,26 +1111,26 @@ const btnSim = document.getElementById("btnSim");
 const formLogout = document.getElementById("formLogout");
 
 if (btnSair && modalSair) {
-    btnSair.addEventListener("click", function(e) {
+    btnSair.addEventListener("click", function (e) {
         e.preventDefault();
         modalSair.classList.add("show");
     });
 }
 
 if (btnNao && modalSair) {
-    btnNao.addEventListener("click", function() {
+    btnNao.addEventListener("click", function () {
         modalSair.classList.remove("show");
     });
 }
 
 if (btnSim && formLogout) {
-    btnSim.addEventListener("click", function() {
+    btnSim.addEventListener("click", function () {
         formLogout.submit();
     });
 }
 
 if (modalSair) {
-    modalSair.addEventListener("click", function(event) {
+    modalSair.addEventListener("click", function (event) {
         if (event.target === modalSair) {
             modalSair.classList.remove("show");
         }
@@ -1128,7 +1145,7 @@ const listaSugestoes = document.getElementById('lista-sugestoes-insumos');
 let timeoutBusca = null;
 
 if (inputExtraName && listaSugestoes) {
-    inputExtraName.addEventListener('input', function() {
+    inputExtraName.addEventListener('input', function () {
         const termo = this.value.trim();
 
         if (termo.length < 2) {
@@ -1180,7 +1197,7 @@ if (inputExtraName && listaSugestoes) {
         }, 300);
     });
 
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         if (event.target !== inputExtraName && event.target !== listaSugestoes) {
             listaSugestoes.style.display = 'none';
         }
@@ -1195,7 +1212,7 @@ const listaSugestoesUtil = document.getElementById('lista-sugestoes-utensilios')
 let timeoutBuscaUtil = null;
 
 if (inputUtilName && listaSugestoesUtil) {
-    inputUtilName.addEventListener('input', function() {
+    inputUtilName.addEventListener('input', function () {
         const termo = this.value.trim();
 
         if (termo.length < 2) {
@@ -1241,13 +1258,13 @@ if (inputUtilName && listaSugestoesUtil) {
         }, 300);
     });
 
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         if (event.target !== inputUtilName && event.target !== listaSugestoesUtil) {
             listaSugestoesUtil.style.display = 'none';
         }
     });
 
-    // ===== INTERCEPTADOR GLOBAL DE SESSÃO (FORÇA F5 / LOGIN NO RERUN) =====
+// ===== INTERCEPTADOR GLOBAL DE SESSÃO (FORÇA F5 / LOGIN NO RERUN) =====
     if (!window.__sigecSessionGuard) {
         window.__sigecSessionGuard = true;
 
@@ -1272,7 +1289,8 @@ if (inputUtilName && listaSugestoesUtil) {
         // ele já checa se a sessão morreu e força o F5 sozinho (sem precisar clicar em nada)
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") {
-                fetch("/api/notificacoes").catch(() => {});
+                fetch("/api/notificacoes").catch(() => {
+                });
             }
         });
     }
