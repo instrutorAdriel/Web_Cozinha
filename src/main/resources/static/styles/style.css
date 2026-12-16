@@ -4744,3 +4744,287 @@ body {
         transform: translateX(0) !important;
     }
 }
+/* =========================================================
+   DESKTOP (> 1100px): SIDEBAR FIXA + CONTEÚDO RECUADO 264px
+   ========================================================= */
+@media (min-width: 1101px) {
+    aside.sidebar,
+    #sidebar {
+        transform: translateX(0) !important;
+        width: var(--sidebar-width, 264px) !important;
+    }
+
+    .topbar {
+        left: var(--sidebar-width, 264px) !important;
+    }
+
+    main,
+    .main,
+    .main-container,
+    .main-container-receita,
+    .main-container-calendario {
+        margin-left: var(--sidebar-width, 264px) !important;
+        width: calc(100% - var(--sidebar-width, 264px)) !important;
+        max-width: none !important;
+        padding-top: calc(var(--topbar-height, 68px) + 24px) !important;
+    }
+
+    .main-container-receita main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding-top: 0 !important;
+    }
+
+    .content,
+    .content-receitas {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .cal-dashboard-layout {
+        margin: 0 auto 32px auto !important;
+        width: calc(100% - 64px) !important;
+    }
+}
+
+/* =========================================================
+   TABLETS E CELULARES (<= 1100px: iPad Pro 13, Surface Pro 10 e Mobile)
+   ========================================================= */
+@media (max-width: 1100px) {
+    html,
+    body {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 1. Sidebar retrátil escondida por padrão */
+    aside.sidebar,
+    #sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        z-index: 1100 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.3s ease !important;
+    }
+
+    aside.sidebar.open,
+    aside.sidebar.show,
+    aside.sidebar.active,
+    #sidebar.open,
+    #sidebar.show,
+    #sidebar.active {
+        transform: translateX(0) !important;
+    }
+
+    .overlay {
+        z-index: 1050 !important;
+    }
+
+    /* 2. Topbar ocupa 100% da largura com botão ☰ visível */
+    .topbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        padding: 0 16px !important;
+        z-index: 999 !important;
+    }
+
+    .menu-toggle,
+    #menu-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* 3. Containers principais centralizados abaixo da Topbar */
+    main,
+    .main,
+    .main-container,
+    .main-container-receita,
+    .main-container-calendario {
+        display: block !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-top: calc(var(--topbar-height, 68px) + 16px) !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-bottom: 24px !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Evita espaçamento duplo no <main> interno de Receitas */
+    .main-container-receita main {
+        padding: 0 !important;
+    }
+
+    .content,
+    .content-receitas {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        gap: 20px !important;
+    }
+
+    /* 4. Empilhamento de colunas (Home, Receitas e Calendário) */
+    .dashboard-top-grid,
+    .checklists-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    .workspace-area,
+    .cal-dashboard-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        gap: 16px !important;
+        box-sizing: border-box !important;
+    }
+
+    .recipes-list-pane,
+    .recipe-detail-pane,
+    .cal-calendar-section,
+    .cal-side-panel {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        padding: 16px !important;
+        border-right: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .cal-card-header {
+        margin: -16px -16px 16px -16px !important;
+        padding: 14px 16px !important;
+    }
+
+    .cal-weekdays-grid,
+    .cal-days-grid {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        gap: 4px !important;
+        box-sizing: border-box !important;
+    }
+
+    .day-cell {
+        min-width: 0 !important;
+        min-height: 54px !important;
+        padding: 6px 4px !important;
+    }
+}
+
+/* =========================================================
+   CELULARES (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 12px !important;
+        gap: 8px;
+    }
+
+    .crumb-muted,
+    .crumb-sep {
+        display: none !important;
+    }
+
+    .topbar-actions {
+        gap: 8px !important;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
+    .topbar-actions .field-label,
+    .turma-select-group .field-label {
+        display: none !important;
+    }
+
+    #turma-select,
+    .turma-select-group select {
+        max-width: 175px !important;
+        padding: 7px 28px 7px 10px !important;
+        font-size: 12px !important;
+    }
+
+    .notif-panel {
+        position: fixed !important;
+        top: calc(var(--topbar-height, 68px) + 6px) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 70vh !important;
+    }
+
+    .recipe-resources-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    .detail-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .recipe-main-title {
+        font-size: 22px !important;
+    }
+
+    #util-btn-reset,
+    #btn-finish-utensilios,
+    .checklist-footer .btn-ghost,
+    .checklist-footer .btn-confirm {
+        padding: 11px 12px !important;
+        font-size: 13px !important;
+    }
+}
+
+/* =========================================================
+   CELULARES PEQUENOS (<= 480px)
+   ========================================================= */
+@media (max-width: 480px) {
+    .cal-card-header {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    .cal-header-controls {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+
+    .day-cell {
+        min-height: 46px !important;
+        padding: 4px !important;
+    }
+
+    .cal-legend-footer {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr !important;
+    }
+}
